@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print Sheet Cost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Narrow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: shop-floor tool, precise and calm, like a press operator's job ticket
+   IDEA: the press sheet itself, imposed with pieces, crop marks and registration
+   PICTURE: live imposition drawing of the sheet beside a large cost-per-sheet readout
+   COLOUR and TYPE: paper white, press black, process cyan support, magenta accent; Archivo + Archivo Narrow
+   LAYOUT: inputs in one column on the left, sheet and result sticky on the right; stacks result first on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111315);--ink:light-dark(#111111,#eef0f2);--soft:light-dark(#5b6168,#a3aab2);
+--line:light-dark(#dfe2e6,#2c3136);--panel:light-dark(#f4f6f8,#1a1d20);--field:light-dark(#ffffff,#0d0f11);
+--cyan:light-dark(#0090cc,#3cc0f0);--mag:light-dark(#d4006f,#ff4fa3);--yel:#ffd400;--sheet:light-dark(#ffffff,#f4f2ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body.simple .adv{display:none!important}
+.viewseg{max-width:360px;margin:16px 0 0}
+body.simple .fig{height:min(36vh,320px);min-height:220px}
+@media(max-width:860px){body.simple .out{order:1}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{padding-bottom:8px;max-width:1280px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--soft);margin:0;max-width:68ch}
+.marks{display:flex;gap:6px;margin-bottom:14px}.marks i{width:22px;height:8px;display:block}
+main{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,3vw,40px);padding-top:16px}
+.out{position:sticky;top:16px;align-self:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 22px;padding:12px 0 0}
+legend{font:600 15px/1 "Archivo Narrow",sans-serif;padding:0 8px 0 0}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-bottom:10px}
+.row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input,select{width:100%;font:16px Archivo,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+.unit{position:relative}.unit input{padding-right:34px}.unit span{position:absolute;right:10px;bottom:12px;font-size:13px;color:var(--soft);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+button{font:500 14px Archivo,sans-serif;min-height:40px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.seg label{flex:1;margin:0;color:var(--ink);font-size:14px;white-space:normal}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 8px;cursor:pointer}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--cyan);outline-offset:-3px}
+.tiers{display:grid;gap:6px}
+.tier{display:grid;grid-template-columns:44px minmax(0,1fr) 120px 40px;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px}
+.tier.on{border-color:var(--mag);box-shadow:inset 4px 0 0 var(--mag)}
+.tier input[type=radio]{min-height:20px;height:20px;accent-color:var(--mag)}
+.tier input{border-color:transparent;background:transparent}.tier input:hover{border-color:var(--line)}
+.tier .x{min-height:36px;padding:0;background:transparent;border:0;color:var(--soft);font-size:20px}
+.note{font-size:13px;color:var(--soft);margin:6px 0 0}
+.warn{color:var(--mag)}
+.fig{position:relative;min-height:340px;height:min(46vh,440px);background:var(--panel);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:14px;color:var(--soft);margin:8px 2px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.big{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:end;border-top:2px solid var(--ink);padding-top:12px}
+.big .k{font:600 15px "Archivo Narrow",sans-serif}
+.big .v{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;color:var(--mag);white-space:nowrap;font-variant-numeric:tabular-nums}
+.big .v2{font-size:clamp(26px,3.4vw,34px);font-weight:600;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}
+td{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+td:last-child{text-align:right;white-space:nowrap;font-weight:500}
+tr.tot td{border-bottom:2px solid var(--ink);font-weight:700}
+tr.hd td{border-bottom:2px solid var(--ink);padding-top:18px;font:600 15px "Archivo Narrow",sans-serif;text-align:left}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.actions .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){.row.three{grid-template-columns:repeat(2,minmax(0,1fr))}.big{grid-template-columns:minmax(0,1fr)}.tier{grid-template-columns:36px minmax(0,1fr) 100px 36px}}
+@media(prefers-reduced-motion:no-preference){.piece{animation:pop .35s ease-out both}@keyframes pop{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="marks" aria-hidden="true"><i style="background:var(--cyan)"></i><i style="background:var(--mag)"></i><i style="background:var(--yel)"></i><i style="background:var(--ink)"></i></div>
+  <h1>Print cost calculator</h1>
+  <p class="sub" id="subTxt"></p>
+  <div class="seg viewseg" role="radiogroup" aria-label="View">
+    <label><input type="radio" name="view" value="simple" checked><span>Simple</span></label>
+    <label><input type="radio" name="view" value="detailed"><span>Detailed</span></label>
+  </div>
+</header>
+
+<main class="band">
+  <form id="f" autocomplete="off">
+    <fieldset><legend>Finished piece</legend>
+      <div class="row">
+        <div class="unit"><label for="pw">Width</label><input id="pw" type="number" step="any" min="0" value="4"><span>in</span></div>
+        <div class="unit"><label for="ph">Height</label><input id="ph" type="number" step="any" min="0" value="6"><span>in</span></div>
+      </div>
+      <div class="row adv">
+        <div class="unit"><label for="bleed">Bleed per side</label><input id="bleed" type="number" step="any" min="0" value="0.125"><span>in</span></div>
+        <div class="unit"><label for="gap">Gutter between pieces</label><input id="gap" type="number" step="any" min="0" value="0"><span>in</span></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="adv"><legend>Material sheet</legend>
+      <div class="chips" id="presets"></div>
+      <div class="row three">
+        <div class="unit"><label for="sw">Width</label><input id="sw" type="number" step="any" min="0" value="48"><span>in</span></div>
+        <div class="unit"><label for="sh">Height</label><input id="sh" type="number" step="any" min="0" value="96"><span>in</span></div>
+        <div class="unit"><label for="margin">Edge margin</label><input id="margin" type="number" step="any" min="0" value="0.25"><span>in</span></div>
+      </div>
+      <label>Yield per sheet</label>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="ym" value="auto" checked><span>Calculate</span></label>
+        <label><input type="radio" name="ym" value="manual"><span>Enter my own</span></label>
+      </div>
+      <div id="ymanWrap" hidden><label for="yman">Pieces per sheet</label><input id="yman" type="number" min="0" step="1" value="8"></div>
+      <p class="note" id="ynote"></p>
+    </fieldset>
+
+    <fieldset><legend>Complexity rate</legend>
+      <div class="tiers" id="tiers"></div>
+      <div class="actions"><button type="button" id="addTier">Add a rate</button></div>
+      <p class="note">Edit names and prices any time; changes stay saved in this browser.</p>
+      <div class="adv"><label style="margin-top:14px">Charge square footage on</label>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="basis" value="printed" checked><span>Printed area (scaled)</span></label>
+        <label><input type="radio" name="basis" value="sheet"><span>Full sheet</span></label>
+      </div>
+      <p class="note">Printed area is pieces per sheet times piece size with bleed. Full sheet charges the whole material area.</p></div>
+    </fieldset>
+
+    <fieldset class="adv"><legend>Job</legend>
+      <div class="row">
+        <div><label for="qty">Pieces needed</label><input id="qty" type="number" min="0" step="1" value="100"></div>
+        <div class="unit"><label for="spoil">Spoilage</label><input id="spoil" type="number" min="0" step="any" value="5"><span>%</span></div>
+      </div>
+      <p class="note">Printing is charged on the pieces actually printed, so a partly filled last sheet costs less.</p>
+    </fieldset>
+
+    <fieldset class="adv"><legend>Material</legend>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="mm" value="base" checked><span>Base cost + markup</span></label>
+        <label><input type="radio" name="mm" value="final"><span>Final cost</span></label>
+      </div>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="mper" value="sheet" checked><span>Per sheet</span></label>
+        <label><input type="radio" name="mper" value="job"><span>For whole job</span></label>
+      </div>
+      <div class="row" id="baseWrap">
+        <div><label for="matBase">Base cost $</label><input id="matBase" type="number" min="0" step="any" value="0"></div>
+        <div class="unit"><label for="mk">Markup (20% min)</label><input id="mk" type="number" min="20" step="any" value="20"><span>%</span></div>
+      </div>
+      <div id="finalWrap" hidden><label for="matFinal">Final material cost $</label><input id="matFinal" type="number" min="0" step="any" value="0"></div>
+      <p class="note" id="mnote"></p>
+    </fieldset>
+  </form>
+
+  <section class="out" aria-live="polite">
+    <div class="fig"><svg id="sv" role="img" aria-label="Sheet layout preview"></svg></div>
+    <div class="cap"><span id="cap1"></span><span id="cap2"></span></div>
+    <div class="big">
+      <div><div class="k" id="kSheet">Printing per sheet</div><div class="v" id="vSheet">$0.00</div></div>
+      <div><div class="k" id="kPiece">Per piece, all in</div><div class="v2" id="vPiece">$0.00</div></div>
+    </div>
+    <table><tbody id="tb"></tbody></table>
+    <div class="actions"><button type="button" class="pri" id="copy">Copy quote summary</button><button type="button" id="reset">Reset to defaults</button><span class="note" id="copied"></span></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='printSheetCalc.v2';
+const DEF_TIERS=[{n:'Complex',r:20},{n:'Standard',r:15},{n:'Simple',r:10}];
+const PRESETS=[[24,24],[24,48],[48,48],[48,96]];
+const FIELDS=['pw','ph','bleed','gap','sw','sh','margin','yman','qty','spoil','matBase','mk','matFinal'];
+let tiers=DEF_TIERS.map(t=>({...t})),sel=1;
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const m4=v=>v<1&&v>0?'$'+v.toFixed(4):money.format(v);
+const n2=v=>(Math.round(v*100)/100).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const radio=n=>document.querySelector(`input[name=${n}]:checked`).value;
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
+  FIELDS.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});
+  if(Array.isArray(s.tiers)&&s.tiers.length)tiers=s.tiers.map(t=>({n:String(t.n||''),r:+t.r||0}));
+  if(Number.isInteger(s.sel))sel=Math.min(s.sel,tiers.length-1);
+  ['view','ym','basis','mm','mper'].forEach(n=>{const el=document.querySelector(`input[name=${n}][value="${s[n]}"]`);if(el)el.checked=true});
+}catch(e){}}
+function save(){try{const s={tiers,sel,view:radio('view'),ym:radio('ym'),basis:radio('basis'),mm:radio('mm'),mper:radio('mper')};FIELDS.forEach(k=>s[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+
+function renderPresets(){$('presets').innerHTML=PRESETS.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${w} × ${h}</button>`).join('')}
+function renderTiers(){$('tiers').innerHTML=tiers.map((t,i)=>`<div class="tier${i===sel?' on':''}">
+  <input type="radio" name="tier" value="${i}" ${i===sel?'checked':''} aria-label="Use this rate">
+  <input type="text" data-i="${i}" data-k="n" value="${esc(t.n)}" aria-label="Rate name">
+  <div class="unit"><input type="number" step="any" min="0" data-i="${i}" data-k="r" value="${t.r}" aria-label="Dollars per square foot"><span>/ft²</span></div>
+  <button type="button" class="x" data-del="${i}" aria-label="Remove rate" ${tiers.length<2?'disabled':''}>×</button></div>`).join('')}
+
+const fit=(len,size,g)=>size>0&&len>0?Math.max(0,Math.floor((len+g)/(size+g))):0;
+let L={};
+function calc(){
+  const simple=radio('view')==='simple';document.body.classList.toggle('simple',simple);
+  $('subTxt').textContent=simple?'Enter the piece size and pick a rate. Switch to Detailed for sheet layout, yield, job totals and material.':'Set the piece, the material sheet and a complexity rate per square foot. The sheet layout, yield and costs update as you type.';
+  if(simple){const w=num('pw'),h=num('ph'),ft=w*h/144,rt=tiers[sel]?+tiers[sel].r||0:0,c=ft*rt,nm=tiers[sel]?tiers[sel].n:'';
+    L={simple:true,pw:w,ph:h};
+    $('kSheet').textContent='Printing per piece';$('vSheet').textContent=money.format(c);
+    $('kPiece').textContent='Area';$('vPiece').textContent=ft.toFixed(3)+' ft²';
+    $('cap1').textContent=`${n2(w)} × ${n2(h)} in piece`;$('cap2').textContent=nm;
+    const rows=[['Area',`${n2(w)} × ${n2(h)} in ÷ 144 = ${ft.toFixed(3)} ft²`],['Rate',`${nm} ${money.format(rt)}/ft²`],['Printing per piece',money.format(c),'tot']];
+    $('tb').innerHTML=rows.map(([k,v,c])=>`<tr${c?` class="${c}"`:''}><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+    L.summary=`Piece: ${n2(w)} × ${n2(h)} in (${ft.toFixed(3)} sq ft)\nRate: ${nm} at ${money.format(rt)}/sq ft\nPrinting per piece: ${money.format(c)}`;
+    draw();save();return}
+  $('kSheet').textContent='Printing per sheet';$('kPiece').textContent='Per piece, all in';
+  const pw=num('pw'),ph=num('ph'),b=num('bleed'),g=num('gap'),sw=num('sw'),sh=num('sh'),m=num('margin');
+  const fw=pw+2*b,fh=ph+2*b,uw=sw-2*m,uh=sh-2*m;
+  const a=[fit(uw,fw,g),fit(uh,fh,g)],r=[fit(uw,fh,g),fit(uh,fw,g)];
+  const A=a[0]*a[1],B=r[0]*r[1],rot=B>A,autoY=Math.max(A,B);
+  const manual=radio('ym')==='manual';$('ymanWrap').hidden=!manual;
+  const y=manual?Math.floor(num('yman')):autoY;
+  const rate=tiers[sel]?+tiers[sel].r||0:0,basis=radio('basis');
+  const pieceFt=fw*fh/144,trimFt=pw*ph/144,sheetFt=sw*sh/144,printedFt=y*pieceFt;
+  const billFt=basis==='printed'?printedFt:sheetFt,printSheet=billFt*rate;
+  const qty=Math.floor(num('qty')),spoil=num('spoil');
+  const runN=qty?Math.ceil(qty*(1+spoil/100)):0,sheets=y&&runN?Math.ceil(runN/y):0,lastN=sheets?runN-(sheets-1)*y:0;
+  const jobFt=basis==='printed'?runN*pieceFt:sheets*sheetFt,jobPrint=y?jobFt*rate:0;
+  // material
+  const mm=radio('mm'),mper=radio('mper');$('baseWrap').hidden=mm!=='base';$('finalWrap').hidden=mm!=='final';
+  const mkIn=parseFloat($('mk').value),mk=Math.max(20,isFinite(mkIn)?mkIn:20),base=num('matBase');
+  const matIn=mm==='final'?num('matFinal'):base*(1+mk/100);
+  const matSheet=mper==='sheet'?matIn:(sheets?matIn/sheets:0),jobMat=mper==='sheet'?matIn*sheets:matIn;
+  let mn=mm==='base'?`${money.format(base)} + ${n2(mk)}% = ${money.format(matIn)} ${mper==='sheet'?'per sheet':'for the job'}.`:'';
+  if(mm==='base'&&isFinite(mkIn)&&mkIn<20)mn+=' Markup below 20% is raised to 20%.';
+  if(mper==='job'&&!sheets)mn+=' Enter pieces needed to spread this across sheets.';
+  $('mnote').textContent=mn.trim();$('mnote').className='note'+(mm==='base'&&mkIn<20?' warn':'');
+  const jobTot=jobPrint+jobMat,perPiece=qty?jobTot/qty:(y?(printSheet+matSheet)/y:0);
+  L={pw,ph,b,g,sw,sh,m,fw,fh,cols:rot?r[0]:a[0],rows:rot?r[1]:a[1],rot,autoY,y,qty};
+
+  let note=manual?`Calculated layout fits ${autoY}.`:(autoY?`${autoY} up${rot?', pieces rotated':''}. Use "Enter my own" for mixed layouts.`:'Piece does not fit on this sheet.');
+  if(manual&&y>autoY)note+=' Your yield is higher than a straight grid allows; check the imposition.';
+  $('ynote').textContent=note;$('ynote').className='note'+((!autoY&&!manual)||(manual&&y>autoY)?' warn':'');
+
+  $('vSheet').textContent=money.format(printSheet);
+  $('vPiece').textContent=m4(perPiece);
+  const shN=y&&qty?Math.ceil(qty/y):0;
+  $('cap1').textContent=`${n2(sw)} × ${n2(sh)} in sheet, ${y} up`+(shN?`, ${qty.toLocaleString('en-US')} pcs on ${shN.toLocaleString('en-US')} sheet${shN>1?'s':''} before spoilage`:'');
+  $('cap2').textContent=`${sheetFt?Math.round(printedFt/sheetFt*100):0}% of sheet printed`;
+  const rateTxt=`${tiers[sel]?tiers[sel].n:''} ${money.format(rate)}/ft²`;
+  const rows=[['Per sheet','','hd'],
+    ['Piece area (trim / with bleed)',`${trimFt.toFixed(3)} / ${pieceFt.toFixed(3)} ft²`],
+    ['Printed area / sheet area',`${printedFt.toFixed(2)} / ${sheetFt.toFixed(2)} ft²`],
+    ['Printing, full sheet',`${billFt.toFixed(2)} ft² × ${money.format(rate)} = ${money.format(printSheet)}`],
+    ['Material per sheet',mper==='job'&&!sheets?'Needs quantity':money.format(matSheet)]];
+  if(sheets)rows.push(['Job','','hd'],
+    ['Pieces printed',`${runN.toLocaleString('en-US')} (${qty.toLocaleString('en-US')} + ${n2(spoil)}% spoilage)`],
+    ['Sheets',`${sheets.toLocaleString('en-US')}, last sheet ${lastN} of ${y}`],
+    ['Printing',`${jobFt.toFixed(2)} ft² × ${money.format(rate)} = ${money.format(jobPrint)}`],
+    ['Material',mper==='sheet'?`${sheets.toLocaleString('en-US')} × ${money.format(matSheet)} = ${money.format(jobMat)}`:money.format(jobMat)],
+    ['Job total',money.format(jobTot),'tot'],
+    ['Cost per piece',m4(perPiece)]);
+  else rows.push(['Job','','hd'],['Enter pieces needed for job totals','']);
+  $('tb').innerHTML=rows.map(([k,v,c])=>`<tr${c?` class="${c}"`:''}><td${c==='hd'?' colspan="2"':''}>${esc(k)}</td>${c==='hd'?'':`<td>${esc(v)}</td>`}</tr>`).join('');
+  L.summary=[`Piece: ${n2(pw)} × ${n2(ph)} in (bleed ${n2(b)} in)`,`Sheet: ${n2(sw)} × ${n2(sh)} in, ${y} up`,
+    `Rate: ${rateTxt} on ${basis==='printed'?'printed area':'full sheet'}`,
+    `Printing per full sheet: ${money.format(printSheet)}`,
+    `Material: ${mm==='base'?`${money.format(base)} base + ${n2(mk)}% markup`:'final cost'} = ${money.format(matIn)} ${mper==='sheet'?'per sheet':'for the job'}`,
+    sheets?`Job: ${qty.toLocaleString('en-US')} pieces (${runN.toLocaleString('en-US')} printed with spoilage) on ${sheets.toLocaleString('en-US')} sheets`:'',
+    sheets?`Printing ${money.format(jobPrint)} + material ${money.format(jobMat)} = ${money.format(jobTot)}`:'',
+    `Cost per piece: ${m4(perPiece)}`].filter(Boolean).join('\n');
+  draw();save();
+}
+
+const sv=$('sv');
+function sheetSVG(ox,oy,s,count,lim){
+  const {sw,sh,m,fw,fh,g,b,cols,rows,rot}=L,pw=rot?fh:fw,ph=rot?fw:fh,bb=b*s;
+  let o=`<rect x="${ox+3}" y="${oy+4}" width="${sw*s}" height="${sh*s}" fill="#000" opacity=".12" rx="2"/>
+  <rect x="${ox}" y="${oy}" width="${sw*s}" height="${sh*s}" fill="var(--sheet)" stroke="var(--line)"/>`;
+  if(m>0)o+=`<rect x="${ox+m*s}" y="${oy+m*s}" width="${Math.max(0,(sw-2*m)*s)}" height="${Math.max(0,(sh-2*m)*s)}" fill="none" stroke="var(--cyan)" stroke-dasharray="4 4" opacity=".7"/>`;
+  const tot=Math.min(cols*rows,lim);let k=0;
+  for(let j=0;j<rows&&k<tot;j++)for(let i=0;i<cols&&k<tot;i++,k++){
+    const x=ox+(m+i*(pw+g))*s,y=oy+(m+j*(ph+g))*s;
+    if(k<count)o+=`<g class="piece" style="animation-delay:${Math.min(k*12,400)}ms"><rect x="${x}" y="${y}" width="${pw*s}" height="${ph*s}" fill="var(--mag)" opacity=".18"/>
+    <rect x="${x+bb}" y="${y+bb}" width="${Math.max(0,pw*s-2*bb)}" height="${Math.max(0,ph*s-2*bb)}" fill="var(--mag)" opacity=".55" stroke="var(--mag)" stroke-width="1"/></g>`;
+    else o+=`<rect x="${x+bb}" y="${y+bb}" width="${Math.max(0,pw*s-2*bb)}" height="${Math.max(0,ph*s-2*bb)}" fill="none" stroke="var(--soft)" stroke-dasharray="3 3" opacity=".6"/>`}
+  return o;
+}
+function draw(){
+  const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  if(L.simple){const {pw,ph}=L;if(!pw||!ph){sv.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--ink)" font-size="14">Enter a width and height</text>`;return}
+    const pad=W<520?40:56,s=Math.min((W-2*pad)/pw,(H-2*pad)/ph),x=(W-pw*s)/2,y=(H-ph*s)/2,X=x+pw*s,Y=y+ph*s;
+    sv.innerHTML=`<rect x="${x+4}" y="${y+5}" width="${pw*s}" height="${ph*s}" fill="#000" opacity=".12"/>
+    <rect class="piece" x="${x}" y="${y}" width="${pw*s}" height="${ph*s}" fill="var(--mag)" opacity=".55" stroke="var(--mag)"/>
+    <g stroke="var(--soft)" stroke-width="1"><path d="M${x} ${y-14}H${X}M${x} ${y-20}v12M${X} ${y-20}v12"/><path d="M${X+14} ${y}V${Y}M${X+8} ${y}h12M${X+8} ${Y}h12"/></g>
+    <text x="${(x+X)/2}" y="${y-24}" text-anchor="middle" fill="var(--ink)" font-size="13">${n2(pw)} in</text>
+    <text x="${X+22}" y="${(y+Y)/2}" dominant-baseline="middle" fill="var(--ink)" font-size="13">${n2(ph)} in</text>`;return}
+  const {sw,sh,y,qty}=L;
+  if(!sw||!sh){sv.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--ink)" font-size="14">Enter a sheet size</text>`;return}
+  let items;
+  if(!qty||!y)items=[{c:y,t:''}];
+  else{const n=Math.ceil(qty/y),cnt=i=>i<n?y:qty-(n-1)*y;
+    const sh_=i=>({c:cnt(i),t:`Sheet ${i}: ${cnt(i)} pcs`});
+    items=n<=4?Array.from({length:n},(_,i)=>sh_(i+1)):[sh_(1),sh_(2),{more:n-3},sh_(n)];
+    if(n===1)items[0].t=''}
+  const k=items.length,pad=W<520?14:26,gp=16,lab=k>1?20:0;
+  let best={sc:0};
+  for(let cols=1;cols<=k;cols++){const rows=Math.ceil(k/cols),cw=(W-2*pad-(cols-1)*gp)/cols,ch=(H-2*pad-(rows-1)*gp)/rows-lab,sc=Math.min(cw/sw,ch/sh);if(sc>best.sc)best={sc,cols,rows,cw,ch}}
+  const {sc:s,cols,rows,cw,ch}=best;if(s<=0){sv.innerHTML='';return}
+  const gx=(W-(cols*cw+(cols-1)*gp))/2,gy=(H-(rows*(ch+lab)+(rows-1)*gp))/2;
+  let o='';
+  items.forEach((it,idx)=>{
+    const c=idx%cols,r=Math.floor(idx/cols),ox=gx+c*(cw+gp)+(cw-sw*s)/2,oy=gy+r*(ch+lab+gp)+lab+(ch-sh*s)/2;
+    if(it.more!=null){o+=`<rect x="${ox}" y="${oy}" width="${sw*s}" height="${sh*s}" fill="none" stroke="var(--soft)" stroke-dasharray="5 5"/>
+      <text x="${ox+sw*s/2}" y="${oy+sh*s/2}" text-anchor="middle" dominant-baseline="middle" fill="var(--ink)" font-size="14" font-weight="600">+${it.more}</text>
+      <text x="${ox}" y="${oy-6}" fill="var(--soft)" font-size="12">${sw*s<110?'more':'more full sheets'}</text>`;return}
+    o+=sheetSVG(ox,oy,s,it.c,k>1?600:1500);
+    if(it.t)o+=`<text x="${ox}" y="${oy-6}" fill="var(--soft)" font-size="12">${sw*s<110?it.c+' pcs':it.t}</text>`;
+  });
+  if(k===1&&W>=420){const ox=(W-sw*s)/2,oy=(H-sh*s)/2,rc=(x,y)=>`<g stroke="var(--ink)" stroke-width="1" fill="none" opacity=".75"><circle cx="${x}" cy="${y}" r="5"/><path d="M${x-9} ${y}h18M${x} ${y-9}v18"/></g>`;
+    if(oy>24)o+=rc(ox+sw*s/2,oy-12)+rc(ox+sw*s/2,oy+sh*s+12)}
+  sv.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(sv);
+
+$('f').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k){const i=+t.dataset.i;tiers[i][t.dataset.k]=t.dataset.k==='r'?(parseFloat(t.value)||0):t.value}
+  if(t.name==='tier'){sel=+t.value;renderTiers()}
+  calc()});
+$('f').addEventListener('change',e=>{if(e.target.name==='tier'){sel=+e.target.value;renderTiers();calc()}});
+$('f').addEventListener('submit',e=>e.preventDefault());
+document.querySelectorAll('input[name=view]').forEach(el=>el.addEventListener('change',calc));
+$('presets').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;$('sw').value=t.dataset.w;$('sh').value=t.dataset.h;calc()});
+$('tiers').addEventListener('click',e=>{const t=e.target.closest('[data-del]');if(!t||tiers.length<2)return;const i=+t.dataset.del;tiers.splice(i,1);if(sel>=i&&sel>0)sel--;renderTiers();calc()});
+$('addTier').addEventListener('click',()=>{tiers.push({n:'New rate',r:5});sel=tiers.length-1;renderTiers();calc();const ins=$('tiers').querySelectorAll('input[data-k=n]');ins[ins.length-1].focus()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(L.summary);$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy was blocked by the browser'}setTimeout(()=>$('copied').textContent='',2500)});
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
+
+load();renderPresets();renderTiers();calc();
+}
+</script>
+</body>
+</html>
