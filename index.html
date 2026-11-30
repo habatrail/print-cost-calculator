@@ -10,13 +10,12 @@
 /* VOICE: shop-floor tool, precise and calm, like a press operator's job ticket
    IDEA: the press sheet itself, imposed with pieces, crop marks and registration
    PICTURE: live imposition drawing of the sheet beside a large cost-per-sheet readout
-   COLOUR and TYPE: paper white, press black, process cyan support, magenta accent; Archivo + Archivo Narrow
+   COLOUR and TYPE: dark grey ground, white text, royal blue support, bright red accent; Archivo + Archivo Narrow
    LAYOUT: inputs in one column on the left, sheet and result sticky on the right; stacks result first on phones */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#111315);--ink:light-dark(#111111,#eef0f2);--soft:light-dark(#5b6168,#a3aab2);
---line:light-dark(#dfe2e6,#2c3136);--panel:light-dark(#f4f6f8,#1a1d20);--field:light-dark(#ffffff,#0d0f11);
---cyan:light-dark(#0090cc,#3cc0f0);--mag:light-dark(#d4006f,#ff4fa3);--yel:#ffd400;--sheet:light-dark(#ffffff,#f4f2ec)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+--bg:#14161a;--ink:#ffffff;--soft:#a7adb6;--grey:#6b7280;
+--line:#2e333b;--panel:#1d2026;--field:#0f1114;
+--blue:#2f5be6;--blue-hi:#5b82ff;--red:#ef2b2d;--sheet:#f3f4f6}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body.simple .adv{display:none!important}
 .viewseg{max-width:360px;margin:16px 0 0}
@@ -37,7 +36,7 @@ legend{font:600 15px/1 "Archivo Narrow",sans-serif;padding:0 8px 0 0}
 .row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 input,select{width:100%;font:16px Archivo,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue-hi);outline-offset:1px}
 .unit{position:relative}.unit input{padding-right:34px}.unit span{position:absolute;right:10px;bottom:12px;font-size:13px;color:var(--soft);pointer-events:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 button{font:500 14px Archivo,sans-serif;min-height:40px;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -46,22 +45,22 @@ button:hover{border-color:var(--ink)}
 .seg label{flex:1;margin:0;color:var(--ink);font-size:14px;white-space:normal}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 8px;cursor:pointer}
-.seg input:checked+span{background:var(--ink);color:var(--bg)}
-.seg input:focus-visible+span{outline:3px solid var(--cyan);outline-offset:-3px}
+.seg input:checked+span{background:var(--blue);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--blue-hi);outline-offset:-3px}
 .tiers{display:grid;gap:6px}
 .tier{display:grid;grid-template-columns:44px minmax(0,1fr) 120px 40px;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px}
-.tier.on{border-color:var(--mag);box-shadow:inset 4px 0 0 var(--mag)}
-.tier input[type=radio]{min-height:20px;height:20px;accent-color:var(--mag)}
+.tier.on{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.tier input[type=radio]{min-height:20px;height:20px;accent-color:var(--red)}
 .tier input{border-color:transparent;background:transparent}.tier input:hover{border-color:var(--line)}
 .tier .x{min-height:36px;padding:0;background:transparent;border:0;color:var(--soft);font-size:20px}
 .note{font-size:13px;color:var(--soft);margin:6px 0 0}
-.warn{color:var(--mag)}
+.warn{color:#ff6b6b}
 .fig{position:relative;min-height:340px;height:min(46vh,440px);background:var(--panel);border-radius:10px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .cap{font-size:14px;color:var(--soft);margin:8px 2px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .big{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:end;border-top:2px solid var(--ink);padding-top:12px}
 .big .k{font:600 15px "Archivo Narrow",sans-serif}
-.big .v{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;color:var(--mag);white-space:nowrap;font-variant-numeric:tabular-nums}
+.big .v{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;color:var(--red);white-space:nowrap;font-variant-numeric:tabular-nums}
 .big .v2{font-size:clamp(26px,3.4vw,34px);font-weight:600;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}
 td{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -69,14 +68,14 @@ td:last-child{text-align:right;white-space:nowrap;font-weight:500}
 tr.tot td{border-bottom:2px solid var(--ink);font-weight:700}
 tr.hd td{border-bottom:2px solid var(--ink);padding-top:18px;font:600 15px "Archivo Narrow",sans-serif;text-align:left}
 .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.actions .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.actions .pri{background:var(--blue);color:#fff;border-color:var(--blue)}
 @media(max-width:600px){.row.three{grid-template-columns:repeat(2,minmax(0,1fr))}.big{grid-template-columns:minmax(0,1fr)}.tier{grid-template-columns:36px minmax(0,1fr) 100px 36px}}
 @media(prefers-reduced-motion:no-preference){.piece{animation:pop .35s ease-out both}@keyframes pop{from{opacity:0}to{opacity:1}}}
 </style>
 </head>
 <body>
 <header class="band">
-  <div class="marks" aria-hidden="true"><i style="background:var(--cyan)"></i><i style="background:var(--mag)"></i><i style="background:var(--yel)"></i><i style="background:var(--ink)"></i></div>
+  <div class="marks" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--red)"></i><i style="background:var(--grey)"></i><i style="background:#fff"></i></div>
   <h1>Print cost calculator</h1>
   <p class="sub" id="subTxt"></p>
   <div class="seg viewseg" role="radiogroup" aria-label="View">
@@ -272,12 +271,12 @@ function sheetSVG(ox,oy,s,count,lim){
   const {sw,sh,m,fw,fh,g,b,cols,rows,rot}=L,pw=rot?fh:fw,ph=rot?fw:fh,bb=b*s;
   let o=`<rect x="${ox+3}" y="${oy+4}" width="${sw*s}" height="${sh*s}" fill="#000" opacity=".12" rx="2"/>
   <rect x="${ox}" y="${oy}" width="${sw*s}" height="${sh*s}" fill="var(--sheet)" stroke="var(--line)"/>`;
-  if(m>0)o+=`<rect x="${ox+m*s}" y="${oy+m*s}" width="${Math.max(0,(sw-2*m)*s)}" height="${Math.max(0,(sh-2*m)*s)}" fill="none" stroke="var(--cyan)" stroke-dasharray="4 4" opacity=".7"/>`;
+  if(m>0)o+=`<rect x="${ox+m*s}" y="${oy+m*s}" width="${Math.max(0,(sw-2*m)*s)}" height="${Math.max(0,(sh-2*m)*s)}" fill="none" stroke="var(--grey)" stroke-dasharray="4 4" opacity=".7"/>`;
   const tot=Math.min(cols*rows,lim);let k=0;
   for(let j=0;j<rows&&k<tot;j++)for(let i=0;i<cols&&k<tot;i++,k++){
     const x=ox+(m+i*(pw+g))*s,y=oy+(m+j*(ph+g))*s;
-    if(k<count)o+=`<g class="piece" style="animation-delay:${Math.min(k*12,400)}ms"><rect x="${x}" y="${y}" width="${pw*s}" height="${ph*s}" fill="var(--mag)" opacity=".18"/>
-    <rect x="${x+bb}" y="${y+bb}" width="${Math.max(0,pw*s-2*bb)}" height="${Math.max(0,ph*s-2*bb)}" fill="var(--mag)" opacity=".55" stroke="var(--mag)" stroke-width="1"/></g>`;
+    if(k<count)o+=`<g class="piece" style="animation-delay:${Math.min(k*12,400)}ms"><rect x="${x}" y="${y}" width="${pw*s}" height="${ph*s}" fill="var(--blue)" opacity=".2"/>
+    <rect x="${x+bb}" y="${y+bb}" width="${Math.max(0,pw*s-2*bb)}" height="${Math.max(0,ph*s-2*bb)}" fill="var(--blue)" opacity=".8" stroke="var(--blue)" stroke-width="1"/></g>`;
     else o+=`<rect x="${x+bb}" y="${y+bb}" width="${Math.max(0,pw*s-2*bb)}" height="${Math.max(0,ph*s-2*bb)}" fill="none" stroke="var(--soft)" stroke-dasharray="3 3" opacity=".6"/>`}
   return o;
 }
@@ -286,7 +285,7 @@ function draw(){
   if(L.simple){const {pw,ph}=L;if(!pw||!ph){sv.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--ink)" font-size="14">Enter a width and height</text>`;return}
     const pad=W<520?40:56,s=Math.min((W-2*pad)/pw,(H-2*pad)/ph),x=(W-pw*s)/2,y=(H-ph*s)/2,X=x+pw*s,Y=y+ph*s;
     sv.innerHTML=`<rect x="${x+4}" y="${y+5}" width="${pw*s}" height="${ph*s}" fill="#000" opacity=".12"/>
-    <rect class="piece" x="${x}" y="${y}" width="${pw*s}" height="${ph*s}" fill="var(--mag)" opacity=".55" stroke="var(--mag)"/>
+    <rect class="piece" x="${x}" y="${y}" width="${pw*s}" height="${ph*s}" fill="var(--blue)" stroke="var(--blue-hi)"/>
     <g stroke="var(--soft)" stroke-width="1"><path d="M${x} ${y-14}H${X}M${x} ${y-20}v12M${X} ${y-20}v12"/><path d="M${X+14} ${y}V${Y}M${X+8} ${y}h12M${X+8} ${Y}h12"/></g>
     <text x="${(x+X)/2}" y="${y-24}" text-anchor="middle" fill="var(--ink)" font-size="13">${n2(pw)} in</text>
     <text x="${X+22}" y="${(y+Y)/2}" dominant-baseline="middle" fill="var(--ink)" font-size="13">${n2(ph)} in</text>`;return}
