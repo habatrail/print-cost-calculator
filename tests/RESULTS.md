@@ -2,7 +2,7 @@
 
 Run on 2026-11-30 against `index.html` in Chromium (Playwright). Each result is checked against figures worked out separately in `tests/run_tests.py`, not read back from the page's own code.
 
-**123 checks: 123 passed, 0 failed.** 32 are normal use and 91 are edge cases.
+**125 checks: 125 passed, 0 failed.** 33 are normal use and 92 are edge cases.
 
 ## Findings
 
@@ -162,6 +162,13 @@ Not covered: the Google web font could not load in the offline test browser, so 
 | Result | Type | Check | Expected | Actual |
 |---|---|---|---|---|
 | PASS | normal | Switching tabs keeps each calculator's values | cut total unchanged at $36.00 | $36.00 |
+
+### General, US defaults
+
+| Result | Type | Check | Expected | Actual |
+|---|---|---|---|---|
+| PASS | normal | Fresh load uses US units and formats | ('in', 'in/min', 'in', 'in/min', '$', 'en-US') | ('in', 'in/min', 'in', 'in/min', '$', 'en-US') |
+| PASS | edge | Reset after choosing metric returns to inches | ('in', 'in/min', '96') | ('in', 'in/min', '96') |
 
 ### Layout
 

@@ -299,6 +299,13 @@ def run(b):
     p = cd("single"); p.tab("print"); p.fill("pw", 30); p.tab("cut"); p.pg.wait_for_timeout(60)
     record("General", "Switching tabs keeps each calculator's values", "normal", "cut total unchanged at $36.00", p.t("cV1"), p.t("cV1") == "$36.00"); p.close()
 
+    p = P(b); p.tab("cut"); p.view("detailed")
+    d = (p.pg.input_value("#cLenU"), p.pg.input_value("#cSpdU"), p.pg.inner_text('#ops .op .lu'), p.pg.inner_text('#ops .op .su') if p.pg.query_selector('#ops .op .su') else 'in/min', p.t("cV1")[0], p.pg.evaluate("document.documentElement.lang"))
+    record("General", "Fresh load uses US units and formats", "normal", "('in', 'in/min', 'in', 'in/min', '$', 'en-US')", d, d == ("in", "in/min", "in", "in/min", "$", "en-US")); p.close()
+    p = P(b); p.tab("cut"); p.sel("cLenU", "mm"); p.sel("cSpdU", "mm/s"); p.pg.wait_for_timeout(60); p.pg.click("#cReset"); p.pg.wait_for_timeout(300)
+    d = (p.pg.input_value("#cLenU"), p.pg.input_value("#cSpdU"), p.pg.input_value("#sLen"))
+    record("General", "Reset after choosing metric returns to inches", "edge", "('in', 'in/min', '96')", d, d == ("in", "in/min", "96")); p.close()
+
     # ================= LAYOUT AND ERRORS =================
     for w in (360, 768, 1440):
         for tab in ("print", "cut"):

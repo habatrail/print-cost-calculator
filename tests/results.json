@@ -999,6 +999,24 @@
   "note": ""
  },
  {
+  "area": "General",
+  "name": "Fresh load uses US units and formats",
+  "kind": "normal",
+  "expected": "('in', 'in/min', 'in', 'in/min', '$', 'en-US')",
+  "actual": "('in', 'in/min', 'in', 'in/min', '$', 'en-US')",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "General",
+  "name": "Reset after choosing metric returns to inches",
+  "kind": "edge",
+  "expected": "('in', 'in/min', '96')",
+  "actual": "('in', 'in/min', '96')",
+  "status": "PASS",
+  "note": ""
+ },
+ {
   "area": "Layout",
   "name": "360px wide, print, simple: no sideways scrolling",
   "kind": "edge",
