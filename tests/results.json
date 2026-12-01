@@ -1,0 +1,956 @@
+[
+ {
+  "area": "Print, Simple",
+  "name": "24 x 36 at Standard $15",
+  "kind": "normal",
+  "expected": "$90.00",
+  "actual": "$90.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "48 x 96 at Complex $20",
+  "kind": "normal",
+  "expected": "$640.00",
+  "actual": "$640.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "24 x 24 at Simple $10",
+  "kind": "normal",
+  "expected": "$40.00",
+  "actual": "$40.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Tiny 0.5 x 0.5 at $10",
+  "kind": "edge",
+  "expected": "$0.02",
+  "actual": "$0.02",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Huge 1000 x 1000 at $15",
+  "kind": "edge",
+  "expected": "$104,166.67",
+  "actual": "$104,166.67",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Width 0",
+  "kind": "edge",
+  "expected": "$0.00",
+  "actual": "$0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Width 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Blank width and height",
+  "kind": "edge",
+  "expected": "$0.00",
+  "actual": "$0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Blank inputs: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Negative width (-24)",
+  "kind": "edge",
+  "expected": "$0.00 (negatives ignored)",
+  "actual": "$0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Rate set to $0",
+  "kind": "edge",
+  "expected": "$0.00",
+  "actual": "$0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Negative rate (-15)",
+  "kind": "edge",
+  "expected": "$0.00 or rejected",
+  "actual": "-$90.00",
+  "status": "FAIL",
+  "note": "Negative rates are accepted and give a negative price"
+ },
+ {
+  "area": "Print, Simple",
+  "name": "HTML typed into a rate name is shown as text",
+  "kind": "edge",
+  "expected": "no injected element",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Delete every rate",
+  "kind": "edge",
+  "expected": "1 rate left, delete disabled",
+  "actual": "1 left, disabled=True",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "After deleting rates: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Add a rate selects it",
+  "kind": "normal",
+  "expected": "4 rates, new one selected",
+  "actual": "4 rates, selected index 3",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "12 x 12 on 48 x 96, qty 100",
+  "kind": "normal",
+  "expected": "21 up, $328.26/sheet, 5 sheets, printing $1,641.31",
+  "actual": "21 up, $328.26/sheet, 5 sheets, printing $1,641.31",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "4 x 6 on 13 x 19, qty 500",
+  "kind": "normal",
+  "expected": "8 up, $22.14/sheet, 66 sheets, printing $1,452.64",
+  "actual": "8 up, $22.14/sheet, 66 sheets, printing $1,452.64",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "24 x 36 on 48 x 96, qty 7",
+  "kind": "normal",
+  "expected": "3 up, $274.71/sheet, 3 sheets, printing $732.55",
+  "actual": "3 up, $274.71/sheet, 3 sheets, printing $732.55",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "18 x 24 with 0.5 in gutter",
+  "kind": "normal",
+  "expected": "6 up, $276.60/sheet, 7 sheets, printing $1,936.21",
+  "actual": "6 up, $276.60/sheet, 7 sheets, printing $1,936.21",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Spoilage 0",
+  "kind": "edge",
+  "expected": "21 up, $328.26/sheet, 5 sheets, printing $1,563.15",
+  "actual": "21 up, $328.26/sheet, 5 sheets, printing $1,563.15",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Quantity of 1",
+  "kind": "edge",
+  "expected": "21 up, $328.26/sheet, 1 sheets, printing $31.26",
+  "actual": "21 up, $328.26/sheet, 1 sheets, printing $31.26",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Quantity 1,000,000",
+  "kind": "edge",
+  "expected": "21 up, $328.26/sheet, 50000 sheets, printing $16,413,085.94",
+  "actual": "21 up, $328.26/sheet, 50000 sheets, printing $16,413,085.94",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Piece bigger than sheet: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Piece bigger than sheet (60 x 100 on 48 x 96)",
+  "kind": "edge",
+  "expected": "0 up, warning, $0.00",
+  "actual": "Piece does not fit on this sheet. | $0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Piece exactly the sheet size, no bleed or margin",
+  "kind": "edge",
+  "expected": "1 up",
+  "actual": "48 \u00d7 96 in sheet, 1 up, 100 pcs on 100 sheets before spoilage",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Piece 0.001 in too big after bleed",
+  "kind": "edge",
+  "expected": "0 up",
+  "actual": "48 \u00d7 96 in sheet, 0 up",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Manual yield higher than fits (50 vs 21)",
+  "kind": "edge",
+  "expected": "warning shown",
+  "actual": "Calculated layout fits 21. Your yield is higher than a straight grid allows; check the imposition.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Manual yield 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Manual yield 0",
+  "kind": "edge",
+  "expected": "$0.00 per piece, no crash",
+  "actual": "$0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Manual yield 10 used for price",
+  "kind": "normal",
+  "expected": "$156.32",
+  "actual": "$156.32",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Quantity 0",
+  "kind": "edge",
+  "expected": "asks for pieces needed",
+  "actual": "Enter pieces needed for job totals",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Quantity 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Fractional quantity 10.7",
+  "kind": "edge",
+  "expected": "treated as 10 (11 printed with 5% spoilage)",
+  "actual": "11 (10 + 5% spoilage)",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Full sheet billing",
+  "kind": "normal",
+  "expected": "$480.00/sheet, printing $2,400.00",
+  "actual": "$480.00, $2,400.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Material $10 + 35% per sheet",
+  "kind": "normal",
+  "expected": "$13.50/sheet, $67.50 for 5 sheets",
+  "actual": "$13.50, $67.50",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Markup below 20% (15%)",
+  "kind": "edge",
+  "expected": "raised to 20%: $12.00 + warning",
+  "actual": "$12.00 | $10.00 + 20% = $12.00 per sheet. Markup below 20% is raised to 20%.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Markup left blank",
+  "kind": "edge",
+  "expected": "uses 20%: $12.00",
+  "actual": "$12.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Final material $300 for whole job",
+  "kind": "normal",
+  "expected": "$60.00/sheet over 5 sheets, $300.00 job",
+  "actual": "$60.00, $300.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Whole-job material with no quantity",
+  "kind": "edge",
+  "expected": "asks for quantity",
+  "actual": "$0.00 + 20% = $0.00 for the job. Enter pieces needed to spread this across sheets.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Whole-job material, qty 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Quantity 1,000,000: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Quantity 1,000,000 preview stays light",
+  "kind": "edge",
+  "expected": "4 sheets drawn, under 3,000 shapes",
+  "actual": "116 shapes",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "0.1 x 0.1 piece: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Tiny 0.1 in piece on 48 x 96 (over 450,000 up)",
+  "kind": "edge",
+  "expected": "page stays responsive, preview capped",
+  "actual": "1513 shapes drawn, 48 \u00d7 96 in sheet, 453625 up, 10 pcs on 1 sheet before spoilage",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, General",
+  "name": "Inputs, rates and view kept after reload",
+  "kind": "normal",
+  "expected": "('7', '33', '22', 'detailed')",
+  "actual": "('7', '33', '22', 'detailed')",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, General",
+  "name": "Reset restores defaults",
+  "kind": "normal",
+  "expected": "width 4, rate $20",
+  "actual": "('4', '20')",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, General",
+  "name": "Copy quote summary",
+  "kind": "normal",
+  "expected": "contains sheet, rate and job total",
+  "actual": "Piece: 12 \u00d7 12 in (bleed 0.13 in) / Sheet: 48 \u00d7 96 in, 21 up / Rate: Standard $15.00/ft\u00b2 on printed area / Printing per full sheet: $328.26 / Material: $0.00 ba",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "96 in at 200 in/min, $90/hr",
+  "kind": "normal",
+  "expected": "$0.72, 0.480 min",
+  "actual": "$0.72, 29 s",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "8 ft at 200 in/min (unit change)",
+  "kind": "normal",
+  "expected": "$0.72, 0.480 min",
+  "actual": "$0.72, 29 s",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "2438.4 mm at 84.67 mm/s (metric)",
+  "kind": "normal",
+  "expected": "$0.72, 0.480 min",
+  "actual": "$0.72, 29 s",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "96 in at 10 ft/min",
+  "kind": "normal",
+  "expected": "$1.20, 0.800 min",
+  "actual": "$1.20, 48 s",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "96 in at 3.33 in/s, $120/hr",
+  "kind": "normal",
+  "expected": "$0.96, 0.480 min",
+  "actual": "$0.96, 29 s",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Very slow: 96 in at 0.001 in/min",
+  "kind": "edge",
+  "expected": "$144,000.00, 96000.000 min",
+  "actual": "$144,000.00, 1600 h",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Speed 0",
+  "kind": "edge",
+  "expected": "$0.00 and asks for a speed",
+  "actual": "$0.00 | Enter a cut speed",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Speed 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Blank inputs: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Blank inputs",
+  "kind": "edge",
+  "expected": "$0.00",
+  "actual": "$0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Negative length",
+  "kind": "edge",
+  "expected": "$0.00",
+  "actual": "$0.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Defaults, one sheet",
+  "kind": "normal",
+  "expected": "$36.00",
+  "actual": "$36.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run, 100 pieces",
+  "kind": "normal",
+  "expected": "$219.50, 9 sheets",
+  "actual": "$219.50, 9 sheets",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run, 25 pieces",
+  "kind": "normal",
+  "expected": "$65.56, 3 sheets",
+  "actual": "$65.56, 3 sheets",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run, 5 pieces",
+  "kind": "edge",
+  "expected": "$23.31, 1 sheets",
+  "actual": "$23.31, 1 sheets",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run, 12 pieces",
+  "kind": "edge",
+  "expected": "$36.00, 1 sheets",
+  "actual": "$36.00, 1 sheets",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run, 1 pieces",
+  "kind": "edge",
+  "expected": "$16.06, 1 sheets",
+  "actual": "$16.06, 1 sheets",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run, 5000 pieces",
+  "kind": "edge",
+  "expected": "$10,324.75, 417 sheets",
+  "actual": "$10,324.75, 417 sheets",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "5000 pieces: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Over 12 sheets groups the job bar",
+  "kind": "edge",
+  "expected": "grouped full sheets block",
+  "actual": "416 full sheets",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run, quantity 0",
+  "kind": "edge",
+  "expected": "asks for pieces needed",
+  "actual": "Enter pieces needed for job totals",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Full run qty 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Pieces per sheet 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Pieces per sheet 0",
+  "kind": "edge",
+  "expected": "treated as 1: $16.06",
+  "actual": "$16.06",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Same tool name twice (different case and spaces)",
+  "kind": "edge",
+  "expected": "0 tool changes, $35.25",
+  "actual": "0, 0 s, $35.25",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Tools A, B, A",
+  "kind": "normal",
+  "expected": "2 tool changes, $42.02",
+  "actual": "2, 1 min, $42.02",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Feed 0 on a pass",
+  "kind": "edge",
+  "expected": "warning, only plunge time counted: $29.79",
+  "actual": "Enter a feed to time this pass. | $29.79",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Feed 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Chip load mode with 0 flutes",
+  "kind": "edge",
+  "expected": "warning on that pass",
+  "actual": "Enter a feed to time this pass.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "0 flutes: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Passes 0",
+  "kind": "edge",
+  "expected": "treated as 1: $30.48",
+  "actual": "$30.48",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Negative path length (-48)",
+  "kind": "edge",
+  "expected": "treated as 0: $24.96",
+  "actual": "$13.92 | Feed 180 in/min. 0 s per piece, 2 passes.",
+  "status": "FAIL",
+  "note": "Negative value is used in the math and lowers the price"
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Negative feed (-80)",
+  "kind": "edge",
+  "expected": "treated as 0: $29.79",
+  "actual": "$23.58 | Feed -80 in/min. 0 s per piece.",
+  "status": "FAIL",
+  "note": "Negative value is used in the math and lowers the price"
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Negative plunges (-6)",
+  "kind": "edge",
+  "expected": "treated as 0: $34.20",
+  "actual": "$32.40 | Feed 80 in/min. 15 s per piece.",
+  "status": "FAIL",
+  "note": "Negative value is used in the math and lowers the price"
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Negative time per plunge (-2)",
+  "kind": "edge",
+  "expected": "treated as 0: $34.20",
+  "actual": "$30.60 | Feed 80 in/min. 9 s per piece.",
+  "status": "FAIL",
+  "note": "Negative value is used in the math and lowers the price"
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Rapids 0%",
+  "kind": "edge",
+  "expected": "$33.75",
+  "actual": "$33.75",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "All handling times and operator rate 0",
+  "kind": "edge",
+  "expected": "machine cutting only: $20.25",
+  "actual": "$20.25",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Zero handling: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Delete every tool pass",
+  "kind": "edge",
+  "expected": "1 pass left, delete disabled",
+  "actual": "1 left, disabled=True",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "One pass left: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "HTML typed into a tool name is shown as text",
+  "kind": "edge",
+  "expected": "no injected element",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Switch length unit from in to mm",
+  "kind": "edge",
+  "expected": "review: numbers kept or converted?",
+  "actual": "path stays 48, total $36.00 -> $30.03",
+  "status": "NOTE",
+  "note": "Existing numbers are not converted: 48 in becomes 48 mm, so the price drops. Expected if units are chosen first; worth a decision."
+ },
+ {
+  "area": "Cutting, General",
+  "name": "Tab, run size and quantity kept after reload",
+  "kind": "normal",
+  "expected": "('cut', 'multi', '100')",
+  "actual": "('cut', 'multi', '100')",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, General",
+  "name": "Copy quote summary",
+  "kind": "normal",
+  "expected": "contains job total",
+  "actual": "Tool passes: 1/4\" compression profile, 1/8\" V-bit engrave / Per piece: 10.00 ft of tool path, 1 min 8 s cutting / Job: 100 pcs on 9 sheets (12 per sheet), run t",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, General",
+  "name": "Reset cutting restores defaults",
+  "kind": "normal",
+  "expected": "One sheet, 2 passes",
+  "actual": "('single', 2)",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "General",
+  "name": "Switching tabs keeps each calculator's values",
+  "kind": "normal",
+  "expected": "cut total unchanged at $36.00",
+  "actual": "$36.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "360px wide, print, simple: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "360px wide, print, detailed: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "360px wide, cut, simple: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "360px wide, cut, detailed: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "768px wide, print, simple: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "768px wide, print, detailed: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "768px wide, cut, simple: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "768px wide, cut, detailed: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "1440px wide, print, simple: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "1440px wide, print, detailed: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "1440px wide, cut, simple: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Layout",
+  "name": "1440px wide, cut, detailed: no sideways scrolling",
+  "kind": "edge",
+  "expected": "0 px overflow",
+  "actual": "0 px",
+  "status": "PASS",
+  "note": ""
+ }
+]
