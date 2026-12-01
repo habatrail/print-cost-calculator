@@ -84,8 +84,26 @@
   "area": "Print, Simple",
   "name": "Negative width (-24)",
   "kind": "edge",
-  "expected": "$0.00 (negatives ignored)",
-  "actual": "$0.00",
+  "expected": "$0.00 and a warning naming Width",
+  "actual": "$0.00 | Negative numbers are not allowed and are counted as 0: Width.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Negative field is outlined in red",
+  "kind": "edge",
+  "expected": "outlined",
+  "actual": "True",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Simple",
+  "name": "Warning clears when the value is fixed",
+  "kind": "edge",
+  "expected": "hidden",
+  "actual": "hidden",
   "status": "PASS",
   "note": ""
  },
@@ -102,10 +120,10 @@
   "area": "Print, Simple",
   "name": "Negative rate (-15)",
   "kind": "edge",
-  "expected": "$0.00 or rejected",
-  "actual": "-$90.00",
-  "status": "FAIL",
-  "note": "Negative rates are accepted and give a negative price"
+  "expected": "$0.00 and a warning naming the rate",
+  "actual": "$0.00 | Negative numbers are not allowed and are counted as 0: Rate for Standard.",
+  "status": "PASS",
+  "note": ""
  },
  {
   "area": "Print, Simple",
@@ -290,6 +308,96 @@
  {
   "area": "Print, Detailed",
   "name": "Quantity 0: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Bleed per side (-3)",
+  "kind": "edge",
+  "expected": "warning naming Bleed per side",
+  "actual": "Negative numbers are not allowed and are counted as 0: Bleed per side.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Bleed per side: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Width (-3)",
+  "kind": "edge",
+  "expected": "warning naming Width",
+  "actual": "Negative numbers are not allowed and are counted as 0: Width.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Width: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Pieces needed (-3)",
+  "kind": "edge",
+  "expected": "warning naming Pieces needed",
+  "actual": "Negative numbers are not allowed and are counted as 0: Pieces needed.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Pieces needed: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Spoilage (-3)",
+  "kind": "edge",
+  "expected": "warning naming Spoilage",
+  "actual": "Negative numbers are not allowed and are counted as 0: Spoilage.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Spoilage: no NaN/Infinity/undefined shown",
+  "kind": "edge",
+  "expected": "none",
+  "actual": "none",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Base cost (-3)",
+  "kind": "edge",
+  "expected": "warning naming Base cost",
+  "actual": "Negative numbers are not allowed and are counted as 0: Base cost $.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Print, Detailed",
+  "name": "Negative Base cost: no NaN/Infinity/undefined shown",
   "kind": "edge",
   "expected": "none",
   "actual": "none",
@@ -525,8 +633,35 @@
   "area": "Cutting, Simple",
   "name": "Negative length",
   "kind": "edge",
-  "expected": "$0.00",
-  "actual": "$0.00",
+  "expected": "$0.00 and a warning naming Cut length",
+  "actual": "$0.00 | Negative numbers are not allowed and are counted as 0: Cut length.",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Switch length in to ft converts",
+  "kind": "normal",
+  "expected": "8 ft, still $0.72",
+  "actual": "8 ft, $0.72",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Switch speed in/min to mm/s converts",
+  "kind": "normal",
+  "expected": "84.6667 mm/s, still $0.72",
+  "actual": "84.6667 mm/s, $0.72",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Simple",
+  "name": "Switching back returns the original numbers",
+  "kind": "edge",
+  "expected": "96 in at 200 in/min",
+  "actual": "96 at 200",
   "status": "PASS",
   "note": ""
  },
@@ -714,37 +849,37 @@
   "area": "Cutting, Detailed",
   "name": "Negative path length (-48)",
   "kind": "edge",
-  "expected": "treated as 0: $24.96",
-  "actual": "$13.92 | Feed 180 in/min. 0 s per piece, 2 passes.",
-  "status": "FAIL",
-  "note": "Negative value is used in the math and lowers the price"
+  "expected": "treated as 0: $24.96, with warning",
+  "actual": "$24.96 | Negative numbers are not allowed and are counted as 0: 1/4\" compression profile: Path per piece.",
+  "status": "PASS",
+  "note": ""
  },
  {
   "area": "Cutting, Detailed",
   "name": "Negative feed (-80)",
   "kind": "edge",
-  "expected": "treated as 0: $29.79",
-  "actual": "$23.58 | Feed -80 in/min. 0 s per piece.",
-  "status": "FAIL",
-  "note": "Negative value is used in the math and lowers the price"
+  "expected": "treated as 0: $29.79, with warning",
+  "actual": "$29.79 | Negative numbers are not allowed and are counted as 0: 1/8\" V-bit engrave: Feed.",
+  "status": "PASS",
+  "note": ""
  },
  {
   "area": "Cutting, Detailed",
   "name": "Negative plunges (-6)",
   "kind": "edge",
-  "expected": "treated as 0: $34.20",
-  "actual": "$32.40 | Feed 80 in/min. 15 s per piece.",
-  "status": "FAIL",
-  "note": "Negative value is used in the math and lowers the price"
+  "expected": "treated as 0: $34.20, with warning",
+  "actual": "$34.20 | Negative numbers are not allowed and are counted as 0: 1/8\" V-bit engrave: Plunges per piece.",
+  "status": "PASS",
+  "note": ""
  },
  {
   "area": "Cutting, Detailed",
   "name": "Negative time per plunge (-2)",
   "kind": "edge",
-  "expected": "treated as 0: $34.20",
-  "actual": "$30.60 | Feed 80 in/min. 9 s per piece.",
-  "status": "FAIL",
-  "note": "Negative value is used in the math and lowers the price"
+  "expected": "treated as 0: $34.20, with warning",
+  "actual": "$34.20 | Negative numbers are not allowed and are counted as 0: 1/8\" V-bit engrave: Time per plunge.",
+  "status": "PASS",
+  "note": ""
  },
  {
   "area": "Cutting, Detailed",
@@ -802,12 +937,30 @@
  },
  {
   "area": "Cutting, Detailed",
-  "name": "Switch length unit from in to mm",
+  "name": "Switch length in to mm converts paths and chip load",
+  "kind": "normal",
+  "expected": "1219.2 mm, 0.127 mm, total unchanged",
+  "actual": "1219.2 mm, 0.127 mm, $36.00 -> $36.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Switch feed in/min to mm/s converts",
+  "kind": "normal",
+  "expected": "33.8667 mm/s, total unchanged",
+  "actual": "33.8667 mm/s, $36.00",
+  "status": "PASS",
+  "note": ""
+ },
+ {
+  "area": "Cutting, Detailed",
+  "name": "Converted values kept after reload",
   "kind": "edge",
-  "expected": "review: numbers kept or converted?",
-  "actual": "path stays 48, total $36.00 -> $30.03",
-  "status": "NOTE",
-  "note": "Existing numbers are not converted: 48 in becomes 48 mm, so the price drops. Expected if units are chosen first; worth a decision."
+  "expected": "mm and 1219.2",
+  "actual": "('mm', '1219.2', '$36.00')",
+  "status": "PASS",
+  "note": ""
  },
  {
   "area": "Cutting, General",

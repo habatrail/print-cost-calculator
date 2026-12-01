@@ -20,6 +20,8 @@
 body.simple .adv{display:none!important}
 .switches{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:16px}.switches .seg{margin:0;flex:1 1 280px;max-width:380px}
 body:not(.simple) .simp{display:none!important}
+input.neg{border-color:#ff6b6b!important;box-shadow:0 0 0 1px #ff6b6b}
+.negwarn{margin:0 0 14px;padding:10px 12px;border:1px solid #ff6b6b;border-radius:8px;color:#ffb3b3;background:rgba(239,43,45,.12);font-size:14px}
 #tabCut.single .multi{display:none!important}
 .unit.w input{padding-right:66px}
 .op{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:var(--panel)}
@@ -170,6 +172,7 @@ tr.hd td{border-bottom:2px solid var(--ink);padding-top:18px;font:600 15px "Arch
   </form>
 
   <section class="out" aria-live="polite">
+    <p class="negwarn" id="negP" hidden></p>
     <div class="fig"><svg id="sv" role="img" aria-label="Sheet layout preview"></svg></div>
     <div class="cap"><span id="cap1"></span><span id="cap2"></span></div>
     <div class="big">
@@ -187,6 +190,7 @@ tr.hd td{border-bottom:2px solid var(--ink);padding-top:18px;font:600 15px "Arch
         <div><label for="cLenU">Length</label><select id="cLenU"><option>in</option><option>ft</option><option>mm</option></select></div>
         <div><label for="cSpdU">Speed / feed</label><select id="cSpdU"><option>in/min</option><option>in/s</option><option>ft/min</option><option>mm/s</option><option>mm/min</option></select></div>
       </div>
+      <p class="note">Changing a unit converts the numbers already entered.</p>
     </fieldset>
 
     <fieldset class="simp"><legend>Cut</legend>
@@ -240,6 +244,7 @@ tr.hd td{border-bottom:2px solid var(--ink);padding-top:18px;font:600 15px "Arch
   </form>
 
   <section class="out" aria-live="polite">
+    <p class="negwarn" id="negC" hidden></p>
     <div id="tl" class="adv"></div>
     <div class="big">
       <div><div class="k" id="cK1"></div><div class="v" id="cV1">$0.00</div></div>
@@ -283,10 +288,19 @@ function renderTiers(){$('tiers').innerHTML=tiers.map((t,i)=>`<div class="tier${
 
 const fit=(len,size,g)=>size>0&&len>0?Math.max(0,Math.floor((len+g)/(size+g))):0;
 let L={};
-function calc(){
+const pos=v=>Math.max(0,+v||0);
+function checkNeg(rootId,outId){const bad=[];
+  document.querySelectorAll('#'+rootId+' input[type=number]').forEach(el=>{const v=parseFloat(el.value),neg=isFinite(v)&&v<0;el.classList.toggle('neg',neg);
+    if(!neg||!el.offsetParent)return;let lab=el.closest('div')?.querySelector('label')?.textContent||el.getAttribute('aria-label')||'a field';
+    const tier=el.closest('.tier'),op=el.closest('.op');
+    if(tier)lab='Rate for '+(tier.querySelector('[data-k=n]')?.value||'unnamed');
+    if(op)lab=(op.querySelector('[data-k=tool]')?.value||'Tool pass')+': '+lab;
+    bad.push(lab.trim())});
+  const w=$(outId);w.hidden=!bad.length;w.textContent=bad.length?'Negative numbers are not allowed and are counted as 0: '+bad.join(', ')+'.':''}
+function calc(){checkNeg('f','negP');
   const simple=radio('view')==='simple';document.body.classList.toggle('simple',simple);
   setHeader();
-  if(simple){const w=num('pw'),h=num('ph'),ft=w*h/144,rt=tiers[sel]?+tiers[sel].r||0:0,c=ft*rt,nm=tiers[sel]?tiers[sel].n:'';
+  if(simple){const w=num('pw'),h=num('ph'),ft=w*h/144,rt=tiers[sel]?Math.max(0,+tiers[sel].r||0):0,c=ft*rt,nm=tiers[sel]?tiers[sel].n:'';
     L={simple:true,pw:w,ph:h};
     $('kSheet').textContent='Printing per piece';$('vSheet').textContent=money.format(c);
     $('kPiece').textContent='Area';$('vPiece').textContent=ft.toFixed(3)+' ft²';
@@ -302,7 +316,7 @@ function calc(){
   const A=a[0]*a[1],B=r[0]*r[1],rot=B>A,autoY=Math.max(A,B);
   const manual=radio('ym')==='manual';$('ymanWrap').hidden=!manual;
   const y=manual?Math.floor(num('yman')):autoY;
-  const rate=tiers[sel]?+tiers[sel].r||0:0,basis=radio('basis');
+  const rate=tiers[sel]?Math.max(0,+tiers[sel].r||0):0,basis=radio('basis');
   const pieceFt=fw*fh/144,trimFt=pw*ph/144,sheetFt=sw*sh/144,printedFt=y*pieceFt;
   const billFt=basis==='printed'?printedFt:sheetFt,printSheet=billFt*rate;
   const qty=Math.floor(num('qty')),spoil=num('spoil');
@@ -424,7 +438,8 @@ const DEF_OPS=[{tool:'1/4" compression profile',len:48,passes:2,mode:'chip',feed
   {tool:'1/8" V-bit engrave',len:24,passes:1,mode:'feed',feed:80,rpm:18000,fl:2,cl:0.002,pl:6,pls:1}];
 const CFIELDS=['cLenU','cSpdU','sLen','sSpd','cQty','cYield','cSetup','cLoad','cPull','cTc','cOver','cMach','cOp'];
 const LEN={in:1,ft:12,mm:1/25.4},SPD={'in/min':1,'in/s':60,'ft/min':12,'mm/s':60/25.4,'mm/min':1/25.4};
-let ops=DEF_OPS.map(o=>({...o})),CL={};
+let ops=DEF_OPS.map(o=>({...o})),CL={},prevLU='in',prevSU='in/min';
+const rnd=v=>+(+v).toPrecision(6);
 const fmtT=min=>{const s=Math.round(min*60);if(!isFinite(s)||s<=0)return '0 s';if(s<60)return s+' s';
   if(s<3600)return Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h+' h'+(m?' '+m+' min':'')};
 function cLoad(){try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(!s)return;
@@ -452,7 +467,7 @@ function renderOps(){const lu=esc($('cLenU').value),su=esc($('cSpdU').value);
     <div class="row"><div class="unit w"><label>Time per plunge</label><input type="number" min="0" step="any" data-o="${i}" data-k="pls" value="${o.pls}"><span>sec</span></div></div>`}
   <p class="note" id="opn${i}"></p></div>`).join('')}
 
-function calcCut(){
+function calcCut(){checkNeg('fc','negC');
   const lu=$('cLenU').value,su=$('cSpdU').value,lf=LEN[lu]||1,sf=SPD[su]||1;
   document.querySelectorAll('#tabCut .lu').forEach(e=>e.textContent=lu);document.querySelectorAll('#tabCut .su').forEach(e=>e.textContent=su);
   const simple=radio('view')==='simple',mach=num('cMach');
@@ -471,9 +486,9 @@ function calcCut(){
   const single=radio('cScope')==='single';$('tabCut').classList.toggle('single',single);
   const ov=1+num('cOver')/100,opR=num('cOp'),y=Math.max(1,Math.floor(num('cYield'))),q=single?y:Math.floor(num('cQty'));
   let pathFt=0,profFt=0,cutPer=0,changes=0;const opT=[];
-  ops.forEach((o,i)=>{const len=(+o.len||0)*lf,pas=Math.max(1,Math.floor(+o.passes||1));
-    const feed=o.mode==='chip'?(+o.rpm||0)*(+o.fl||0)*(+o.cl||0)*lf:(+o.feed||0)*sf;
-    const t=(feed?len*pas/feed*ov:0)+(+o.pl||0)*(+o.pls||0)/60;
+  ops.forEach((o,i)=>{const len=pos(o.len)*lf,pas=Math.max(1,Math.floor(pos(o.passes)||1));
+    const feed=o.mode==='chip'?pos(o.rpm)*pos(o.fl)*pos(o.cl)*lf:pos(o.feed)*sf;
+    const t=(feed?len*pas/feed*ov:0)+pos(o.pl)*pos(o.pls)/60;
     opT.push(t);cutPer+=t;pathFt+=len*pas/12;profFt+=len/12;
     if(i>0&&String(o.tool).trim().toLowerCase()!==String(ops[i-1].tool).trim().toLowerCase())changes++;
     const n=$('opn'+i);if(n)n.textContent=feed?`Feed ${n2(feed)} in/min. ${fmtT(t)} per piece${len&&pas>1?`, ${pas} passes`:''}.`:'Enter a feed to time this pass.';
@@ -526,7 +541,8 @@ function calcCut(){
 $('fc').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.o!=null){const o=ops[+t.dataset.o];o[t.dataset.k]=t.dataset.k==='tool'?t.value:(parseFloat(t.value)||0)}
   if(t.dataset.om!=null){ops[+t.dataset.om].mode=t.value;renderOps()}
-  if(t.id==='cLenU'||t.id==='cSpdU')renderOps();
+  if(t.id==='cLenU'){const f=LEN[prevLU]/LEN[t.value];if(f!==1){$('sLen').value=rnd(num('sLen')*f)||$('sLen').value;ops.forEach(o=>{o.len=rnd(o.len*f);o.cl=rnd(o.cl*f)})}prevLU=t.value;renderOps()}
+  if(t.id==='cSpdU'){const f=SPD[prevSU]/SPD[t.value];if(f!==1){$('sSpd').value=rnd(num('sSpd')*f)||$('sSpd').value;ops.forEach(o=>{o.feed=rnd(o.feed*f)})}prevSU=t.value;renderOps()}
   calcCut()});
 $('fc').addEventListener('change',e=>{if(e.target.dataset.om!=null){ops[+e.target.dataset.om].mode=e.target.value;renderOps();calcCut()}});
 $('fc').addEventListener('submit',e=>e.preventDefault());
@@ -544,7 +560,7 @@ function setHeader(){const cut=radio('tab')==='cut',simple=radio('view')==='simp
 function refresh(){setHeader();calc();calcCut()}
 document.querySelectorAll('input[name=tab]').forEach(el=>el.addEventListener('change',refresh));
 
-load();cLoad();renderPresets();renderTiers();renderOps();refresh();
+load();cLoad();prevLU=$('cLenU').value;prevSU=$('cSpdU').value;renderPresets();renderTiers();renderOps();refresh();
 }
 </script>
 </body>

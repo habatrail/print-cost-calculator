@@ -2,13 +2,16 @@
 
 Run on 2026-11-30 against `index.html` in Chromium (Playwright). Each result is checked against figures worked out separately in `tests/run_tests.py`, not read back from the page's own code.
 
-**106 checks: 100 passed, 5 failed, 1 for review.** 28 are normal use and 78 are edge cases.
+**123 checks: 123 passed, 0 failed.** 32 are normal use and 91 are edge cases.
 
 ## Findings
 
-1. **Negative numbers are accepted in some fields and lower the price.** A rate of -15 in the Print rate list gives -$90.00 for a 24 x 36. In Cutting, a negative path length, feed, plunge count or time per plunge is used in the math (for example, path -48 drops the sheet total from $24.96 to $13.92). Every other number field already treats negatives as 0. Suggested fix: treat negatives as 0 in these fields too, and flag them like a zero feed is flagged.
-2. **For review: changing units does not convert numbers already entered.** Switching length from in to mm keeps 48 as 48, so it now means 48 mm and the sheet total drops from $36.00 to $30.03. This is fine if units are picked first, but you may prefer the page to convert existing values, or to warn.
-3. Everything else passed, including the dollar math for both calculators, yield and rotation, partly filled last sheets, spoilage, full-sheet billing, the 20% minimum markup, whole-job material, speeds and feeds from RPM x flutes x chip load, tool change counting, very large and very small jobs, blank and zero inputs, typed HTML being shown as plain text, saving and reset, copy summaries, and phone to desktop layouts with no sideways scrolling.
+First run (106 checks) found two issues. Both are fixed and covered by tests in this run:
+
+1. **Negative numbers lowered the price.** A Print rate of -15 gave -$90.00, and negative path length, feed, plunge count or time per plunge in Cutting were used in the math. Now every number field counts a negative as 0, outlines the field in red, and shows a warning above the results naming each field. The warning clears when the value is fixed.
+2. **Changing units did not convert existing numbers.** Now switching the Cutting length unit converts the cut length, every tool path length and chip load, and switching the speed unit converts the cut speed and every entered feed. Totals stay the same, switching back returns the original numbers, and converted values are kept after a reload.
+
+Everything else passed, including the dollar math for both calculators, yield and rotation, partly filled last sheets, spoilage, full-sheet billing, the 20% minimum markup, whole-job material, speeds and feeds from RPM x flutes x chip load, tool change counting, very large and very small jobs, blank and zero inputs, typed HTML being shown as plain text, saving and reset, copy summaries, and phone to desktop layouts with no sideways scrolling.
 
 Not covered: the Google web font could not load in the offline test browser, so fallback fonts were used. Clipboard copy was tested with permission granted; some browsers may still block it.
 
@@ -27,9 +30,11 @@ Not covered: the Google web font could not load in the offline test browser, so 
 | PASS | edge | Width 0: no NaN/Infinity/undefined shown | none | none |
 | PASS | edge | Blank width and height | $0.00 | $0.00 |
 | PASS | edge | Blank inputs: no NaN/Infinity/undefined shown | none | none |
-| PASS | edge | Negative width (-24) | $0.00 (negatives ignored) | $0.00 |
+| PASS | edge | Negative width (-24) | $0.00 and a warning naming Width | $0.00 / Negative numbers are not allowed and are counted as 0: Width. |
+| PASS | edge | Negative field is outlined in red | outlined | True |
+| PASS | edge | Warning clears when the value is fixed | hidden | hidden |
 | PASS | edge | Rate set to $0 | $0.00 | $0.00 |
-| FAIL | edge | Negative rate (-15) | $0.00 or rejected | -$90.00 (Negative rates are accepted and give a negative price) |
+| PASS | edge | Negative rate (-15) | $0.00 and a warning naming the rate | $0.00 / Negative numbers are not allowed and are counted as 0: Rate for Standard. |
 | PASS | edge | HTML typed into a rate name is shown as text | no injected element | none |
 | PASS | edge | Delete every rate | 1 rate left, delete disabled | 1 left, disabled=True |
 | PASS | edge | After deleting rates: no NaN/Infinity/undefined shown | none | none |
@@ -56,6 +61,16 @@ Not covered: the Google web font could not load in the offline test browser, so 
 | PASS | normal | Manual yield 10 used for price | $156.32 | $156.32 |
 | PASS | edge | Quantity 0 | asks for pieces needed | Enter pieces needed for job totals |
 | PASS | edge | Quantity 0: no NaN/Infinity/undefined shown | none | none |
+| PASS | edge | Negative Bleed per side (-3) | warning naming Bleed per side | Negative numbers are not allowed and are counted as 0: Bleed per side. |
+| PASS | edge | Negative Bleed per side: no NaN/Infinity/undefined shown | none | none |
+| PASS | edge | Negative Width (-3) | warning naming Width | Negative numbers are not allowed and are counted as 0: Width. |
+| PASS | edge | Negative Width: no NaN/Infinity/undefined shown | none | none |
+| PASS | edge | Negative Pieces needed (-3) | warning naming Pieces needed | Negative numbers are not allowed and are counted as 0: Pieces needed. |
+| PASS | edge | Negative Pieces needed: no NaN/Infinity/undefined shown | none | none |
+| PASS | edge | Negative Spoilage (-3) | warning naming Spoilage | Negative numbers are not allowed and are counted as 0: Spoilage. |
+| PASS | edge | Negative Spoilage: no NaN/Infinity/undefined shown | none | none |
+| PASS | edge | Negative Base cost (-3) | warning naming Base cost | Negative numbers are not allowed and are counted as 0: Base cost $. |
+| PASS | edge | Negative Base cost: no NaN/Infinity/undefined shown | none | none |
 | PASS | edge | Fractional quantity 10.7 | treated as 10 (11 printed with 5% spoilage) | 11 (10 + 5% spoilage) |
 | PASS | normal | Full sheet billing | $480.00/sheet, printing $2,400.00 | $480.00, $2,400.00 |
 | PASS | normal | Material $10 + 35% per sheet | $13.50/sheet, $67.50 for 5 sheets | $13.50, $67.50 |
@@ -91,7 +106,10 @@ Not covered: the Google web font could not load in the offline test browser, so 
 | PASS | edge | Speed 0: no NaN/Infinity/undefined shown | none | none |
 | PASS | edge | Blank inputs: no NaN/Infinity/undefined shown | none | none |
 | PASS | edge | Blank inputs | $0.00 | $0.00 |
-| PASS | edge | Negative length | $0.00 | $0.00 |
+| PASS | edge | Negative length | $0.00 and a warning naming Cut length | $0.00 / Negative numbers are not allowed and are counted as 0: Cut length. |
+| PASS | normal | Switch length in to ft converts | 8 ft, still $0.72 | 8 ft, $0.72 |
+| PASS | normal | Switch speed in/min to mm/s converts | 84.6667 mm/s, still $0.72 | 84.6667 mm/s, $0.72 |
+| PASS | edge | Switching back returns the original numbers | 96 in at 200 in/min | 96 at 200 |
 
 ### Cutting, Detailed
 
@@ -117,17 +135,19 @@ Not covered: the Google web font could not load in the offline test browser, so 
 | PASS | edge | Chip load mode with 0 flutes | warning on that pass | Enter a feed to time this pass. |
 | PASS | edge | 0 flutes: no NaN/Infinity/undefined shown | none | none |
 | PASS | edge | Passes 0 | treated as 1: $30.48 | $30.48 |
-| FAIL | edge | Negative path length (-48) | treated as 0: $24.96 | $13.92 / Feed 180 in/min. 0 s per piece, 2 passes. (Negative value is used in the math and lowers the price) |
-| FAIL | edge | Negative feed (-80) | treated as 0: $29.79 | $23.58 / Feed -80 in/min. 0 s per piece. (Negative value is used in the math and lowers the price) |
-| FAIL | edge | Negative plunges (-6) | treated as 0: $34.20 | $32.40 / Feed 80 in/min. 15 s per piece. (Negative value is used in the math and lowers the price) |
-| FAIL | edge | Negative time per plunge (-2) | treated as 0: $34.20 | $30.60 / Feed 80 in/min. 9 s per piece. (Negative value is used in the math and lowers the price) |
+| PASS | edge | Negative path length (-48) | treated as 0: $24.96, with warning | $24.96 / Negative numbers are not allowed and are counted as 0: 1/4" compression profile: Path per piece. |
+| PASS | edge | Negative feed (-80) | treated as 0: $29.79, with warning | $29.79 / Negative numbers are not allowed and are counted as 0: 1/8" V-bit engrave: Feed. |
+| PASS | edge | Negative plunges (-6) | treated as 0: $34.20, with warning | $34.20 / Negative numbers are not allowed and are counted as 0: 1/8" V-bit engrave: Plunges per piece. |
+| PASS | edge | Negative time per plunge (-2) | treated as 0: $34.20, with warning | $34.20 / Negative numbers are not allowed and are counted as 0: 1/8" V-bit engrave: Time per plunge. |
 | PASS | edge | Rapids 0% | $33.75 | $33.75 |
 | PASS | edge | All handling times and operator rate 0 | machine cutting only: $20.25 | $20.25 |
 | PASS | edge | Zero handling: no NaN/Infinity/undefined shown | none | none |
 | PASS | edge | Delete every tool pass | 1 pass left, delete disabled | 1 left, disabled=True |
 | PASS | edge | One pass left: no NaN/Infinity/undefined shown | none | none |
 | PASS | edge | HTML typed into a tool name is shown as text | no injected element | none |
-| NOTE | edge | Switch length unit from in to mm | review: numbers kept or converted? | path stays 48, total $36.00 -> $30.03 (Existing numbers are not converted: 48 in becomes 48 mm, so the price drops. Expected if units are chosen first; worth a decision.) |
+| PASS | normal | Switch length in to mm converts paths and chip load | 1219.2 mm, 0.127 mm, total unchanged | 1219.2 mm, 0.127 mm, $36.00 -> $36.00 |
+| PASS | normal | Switch feed in/min to mm/s converts | 33.8667 mm/s, total unchanged | 33.8667 mm/s, $36.00 |
+| PASS | edge | Converted values kept after reload | mm and 1219.2 | ('mm', '1219.2', '$36.00') |
 
 ### Cutting, General
 

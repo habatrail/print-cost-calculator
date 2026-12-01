@@ -71,11 +71,15 @@ def run(b):
         p.close()
     p = ps(0, 36); record(A, "Width 0", "edge", "$0.00", p.t("vSheet"), p.t("vSheet") == "$0.00"); noNaN(p, A, "Width 0"); p.close()
     p = ps("", ""); record(A, "Blank width and height", "edge", "$0.00", p.t("vSheet"), p.t("vSheet") == "$0.00"); noNaN(p, A, "Blank inputs"); p.close()
-    p = ps(-24, 36); record(A, "Negative width (-24)", "edge", "$0.00 (negatives ignored)", p.t("vSheet"), p.t("vSheet") == "$0.00"); p.close()
+    p = ps(-24, 36); w = p.t("#negP") if p.pg.is_visible("#negP") else ""
+    record(A, "Negative width (-24)", "edge", "$0.00 and a warning naming Width", f"{p.t('vSheet')} | {w}", p.t("vSheet") == "$0.00" and "Width" in w)
+    red = p.pg.eval_on_selector("#pw", "e=>e.classList.contains('neg')")
+    record(A, "Negative field is outlined in red", "edge", "outlined", red, red is True)
+    p.fill("pw", 24); p.pg.wait_for_timeout(60)
+    record(A, "Warning clears when the value is fixed", "edge", "hidden", "visible" if p.pg.is_visible("#negP") else "hidden", not p.pg.is_visible("#negP")); p.close()
     p = ps(24, 36, 1, 0); record(A, "Rate set to $0", "edge", "$0.00", p.t("vSheet"), p.t("vSheet") == "$0.00"); p.close()
-    p = ps(24, 36, 1, -15); got = p.t("vSheet")
-    record(A, "Negative rate (-15)", "edge", "$0.00 or rejected", got, got in ("$0.00",) or "-" not in got,
-           "Negative rates are accepted and give a negative price" if "-" in got else "")
+    p = ps(24, 36, 1, -15); got = p.t("vSheet"); w = p.t("#negP") if p.pg.is_visible("#negP") else ""
+    record(A, "Negative rate (-15)", "edge", "$0.00 and a warning naming the rate", f"{got} | {w}", got == "$0.00" and "Rate for Standard" in w)
     p.close()
     p = ps(24, 36); p.pg.fill('#tiers [data-i="1"][data-k="n"]', '<img src=x onerror="window.__x=1">Std')
     p.pg.wait_for_timeout(60); p.view("detailed"); p.fill("qty", 10); p.pg.wait_for_timeout(60)
@@ -140,6 +144,9 @@ def run(b):
     record(A, "Manual yield 10 used for price", "normal", f"${r2(M):,.2f}", p.t("vSheet"), abs(money(p.t("vSheet")) - r2(M)) < 0.006); p.close()
     p = pdet(pw=12, ph=12, qty=0); rows = p.rows("tb")
     record(A, "Quantity 0", "edge", "asks for pieces needed", list(rows)[-1], any("Enter pieces" in k for k in rows)); noNaN(p, A, "Quantity 0"); p.close()
+    for fld, label in [("bleed", "Bleed per side"), ("sw", "Width"), ("qty", "Pieces needed"), ("spoil", "Spoilage"), ("matBase", "Base cost")]:
+        p = pdet(pw=12, ph=12, **{fld: -3}); w = p.t("#negP") if p.pg.is_visible("#negP") else ""
+        record(A, f"Negative {label} (-3)", "edge", f"warning naming {label}", w, label in w); noNaN(p, A, f"Negative {label}"); p.close()
     p = pdet(pw=12, ph=12, qty="10.7"); rows = p.rows("tb")
     record(A, "Fractional quantity 10.7", "edge", "treated as 10 (11 printed with 5% spoilage)", rows.get("Pieces printed", ""), rows.get("Pieces printed", "").startswith("11 (10")); p.close()
     p = pdet(pw=12, ph=12); p.radio("basis", "sheet"); p.pg.wait_for_timeout(60); M = model(12, 12, basis="sheet"); rows = p.rows("tb")
@@ -194,7 +201,14 @@ def run(b):
     p = cs(96, 0); record(A, "Speed 0", "edge", "$0.00 and asks for a speed", f"{p.t('cV1')} | {p.rows('ctb').get('Cut time')}",
                         p.t("cV1") == "$0.00" and "Enter a cut speed" in p.rows("ctb").get("Cut time", "")); noNaN(p, A, "Speed 0"); p.close()
     p = cs("", ""); noNaN(p, A, "Blank inputs"); record(A, "Blank inputs", "edge", "$0.00", p.t("cV1"), p.t("cV1") == "$0.00"); p.close()
-    p = cs(-96, 200); record(A, "Negative length", "edge", "$0.00", p.t("cV1"), p.t("cV1") == "$0.00"); p.close()
+    p = cs(-96, 200); w = p.t("#negC") if p.pg.is_visible("#negC") else ""
+    record(A, "Negative length", "edge", "$0.00 and a warning naming Cut length", f"{p.t('cV1')} | {w}", p.t("cV1") == "$0.00" and "Cut length" in w); p.close()
+    p = cs(96, 200); p.sel("cLenU", "ft"); p.pg.wait_for_timeout(60)
+    record(A, "Switch length in to ft converts", "normal", "8 ft, still $0.72", f"{p.pg.input_value('#sLen')} ft, {p.t('cV1')}", p.pg.input_value("#sLen") == "8" and p.t("cV1") == "$0.72")
+    p.sel("cSpdU", "mm/s"); p.pg.wait_for_timeout(60)
+    record(A, "Switch speed in/min to mm/s converts", "normal", "84.6667 mm/s, still $0.72", f"{p.pg.input_value('#sSpd')} mm/s, {p.t('cV1')}", p.pg.input_value("#sSpd") == "84.6667" and p.t("cV1") == "$0.72")
+    p.sel("cLenU", "in"); p.sel("cSpdU", "in/min"); p.pg.wait_for_timeout(60)
+    record(A, "Switching back returns the original numbers", "edge", "96 in at 200 in/min", f"{p.pg.input_value('#sLen')} at {p.pg.input_value('#sSpd')}", p.pg.input_value("#sLen") == "96" and p.pg.input_value("#sSpd") == "200"); p.close()
 
     # ================= CUT DETAILED =================
     A = "Cutting, Detailed"
@@ -249,9 +263,9 @@ def run(b):
         i = 1 if k in ("feed", "pl", "pls") else 0
         p = cd("single"); p.op(i, k, v); p.pg.wait_for_timeout(60)
         Dz = [dict(o) for o in D]; Dz[i][k] = 0; M = cmodel(Dz); got = money(p.t("cV1"))
-        ok = abs(got - r2(M["tot"])) < 0.006
-        record(A, label, "edge", f"treated as 0: ${r2(M['tot']):,.2f}", f"{p.t('cV1')} | {p.t(f'#opn{i}')}", ok,
-               "" if ok else "Negative value is used in the math and lowers the price"); p.close()
+        w = p.t("#negC") if p.pg.is_visible("#negC") else ""
+        ok = abs(got - r2(M["tot"])) < 0.006 and "Negative numbers" in w
+        record(A, label, "edge", f"treated as 0: ${r2(M['tot']):,.2f}, with warning", f"{p.t('cV1')} | {w}", ok); p.close()
     p = cd("single", cOver=0); M = cmodel(D, over=0)
     record(A, "Rapids 0%", "edge", f"${r2(M['tot']):,.2f}", p.t("cV1"), abs(money(p.t("cV1")) - r2(M["tot"])) < 0.006); p.close()
     p = cd("single", cSetup=0, cLoad=0, cPull=0, cTc=0, cOp=0); M = cmodel(D, setup=0, load=0, pull=0, tc=0, opr=0)
@@ -265,10 +279,15 @@ def run(b):
     p = cd("single"); p.op(0, "tool", '<img src=x onerror="window.__y=1">Bit'); p.pg.wait_for_timeout(80)
     inj = p.pg.evaluate("()=>window.__y===1||!!document.querySelector('#tl img,#ops img,#ctb img')")
     record(A, "HTML typed into a tool name is shown as text", "edge", "no injected element", "injected" if inj else "none", not inj); p.close()
-    p = cd("single"); before = p.t("cV1"); p.sel("cLenU", "mm"); p.pg.wait_for_timeout(60); after = p.t("cV1"); val = p.pg.input_value('#ops [data-o="0"][data-k="len"]')
-    record(A, "Switch length unit from in to mm", "edge", "review: numbers kept or converted?", f"path stays {val}, total {before} -> {after}", "NOTE",
-           "Existing numbers are not converted: 48 in becomes 48 mm, so the price drops. Expected if units are chosen first; worth a decision.")
-    p.close()
+    p = cd("single"); before = p.t("cV1"); p.sel("cLenU", "mm"); p.pg.wait_for_timeout(60); after = p.t("cV1")
+    vals = (p.pg.input_value('#ops [data-o="0"][data-k="len"]'), p.pg.input_value('#ops [data-o="0"][data-k="cl"]'))
+    record(A, "Switch length in to mm converts paths and chip load", "normal", "1219.2 mm, 0.127 mm, total unchanged", f"{vals[0]} mm, {vals[1]} mm, {before} -> {after}",
+           vals == ("1219.2", "0.127") and before == after)
+    p.sel("cSpdU", "mm/s"); p.pg.wait_for_timeout(60); feed = p.pg.input_value('#ops [data-o="1"][data-k="feed"]')
+    record(A, "Switch feed in/min to mm/s converts", "normal", "33.8667 mm/s, total unchanged", f"{feed} mm/s, {p.t('cV1')}", feed == "33.8667" and p.t("cV1") == before)
+    p.pg.reload(); p.pg.wait_for_timeout(150)
+    record(A, "Converted values kept after reload", "edge", "mm and 1219.2", (p.pg.input_value("#cLenU"), p.pg.input_value('#ops [data-o="0"][data-k="len"]'), p.t("cV1")),
+           p.pg.input_value("#cLenU") == "mm" and p.pg.input_value('#ops [data-o="0"][data-k="len"]') == "1219.2" and p.t("cV1") == before); p.close()
     p = cd("multi", cQty=100); p.pg.reload(); p.pg.wait_for_timeout(150)
     st = (p.pg.eval_on_selector("input[name=tab]:checked", "e=>e.value"), p.pg.eval_on_selector("input[name=cScope]:checked", "e=>e.value"), p.pg.input_value("#cQty"))
     record("Cutting, General", "Tab, run size and quantity kept after reload", "normal", "('cut', 'multi', '100')", st, st == ("cut", "multi", "100"))
