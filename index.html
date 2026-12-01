@@ -20,6 +20,7 @@
 body.simple .adv{display:none!important}
 .switches{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:16px}.switches .seg{margin:0;flex:1 1 280px;max-width:380px}
 body:not(.simple) .simp{display:none!important}
+#tabCut.single .multi{display:none!important}
 .unit.w input{padding-right:66px}
 .op{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:var(--panel)}
 .ophd{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;margin-bottom:8px}.ophd input{font-weight:600}
@@ -195,6 +196,15 @@ tr.hd td{border-bottom:2px solid var(--ink);padding-top:18px;font:600 15px "Arch
       </div>
     </fieldset>
 
+    <div class="adv">
+      <label>Setting up</label>
+      <div class="seg" role="radiogroup" aria-label="Run size">
+        <label><input type="radio" name="cScope" value="single" checked><span>One sheet</span></label>
+        <label><input type="radio" name="cScope" value="multi"><span>Full run, many sheets</span></label>
+      </div>
+      <p class="note" style="margin:-4px 0 18px">Start with one sheet to dial in passes and timing, then switch to Full run for quantities.</p>
+    </div>
+
     <fieldset class="adv"><legend>Tool passes</legend>
       <div id="ops"></div>
       <div class="actions"><button type="button" id="addOp">Add a tool pass</button></div>
@@ -203,7 +213,7 @@ tr.hd td{border-bottom:2px solid var(--ink);padding-top:18px;font:600 15px "Arch
 
     <fieldset class="adv"><legend>Run</legend>
       <div class="row">
-        <div><label for="cQty">Pieces needed</label><input id="cQty" type="number" min="0" step="1" value="100"></div>
+        <div class="multi"><label for="cQty">Pieces needed</label><input id="cQty" type="number" min="0" step="1" value="100"></div>
         <div><label for="cYield">Pieces per sheet</label><input id="cYield" type="number" min="1" step="1" value="12"></div>
       </div>
       <div class="row">
@@ -419,8 +429,9 @@ const fmtT=min=>{const s=Math.round(min*60);if(!isFinite(s)||s<=0)return '0 s';i
   if(s<3600)return Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');const h=Math.floor(s/3600),m=Math.round((s%3600)/60);return h+' h'+(m?' '+m+' min':'')};
 function cLoad(){try{const s=JSON.parse(localStorage.getItem(CKEY)||'null');if(!s)return;
   CFIELDS.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});
+  {const el=document.querySelector(`input[name=cScope][value="${s.scope}"]`);if(el)el.checked=true}
   if(Array.isArray(s.ops)&&s.ops.length)ops=s.ops.map(o=>({...DEF_OPS[0],...o}))}catch(e){}}
-function cSave(){try{const s={ops};CFIELDS.forEach(k=>s[k]=$(k).value);localStorage.setItem(CKEY,JSON.stringify(s))}catch(e){}}
+function cSave(){try{const s={ops,scope:radio('cScope')};CFIELDS.forEach(k=>s[k]=$(k).value);localStorage.setItem(CKEY,JSON.stringify(s))}catch(e){}}
 function renderOps(){const lu=esc($('cLenU').value),su=esc($('cSpdU').value);
   $('ops').innerHTML=ops.map((o,i)=>`<div class="op">
   <div class="ophd"><input type="text" data-o="${i}" data-k="tool" value="${esc(o.tool)}" aria-label="Tool name"><button type="button" class="x" data-odel="${i}" aria-label="Remove tool pass" ${ops.length<2?'disabled':''}>×</button></div>
@@ -457,7 +468,8 @@ function calcCut(){
     CL.summary=`Cut length: ${n2(num('sLen'))} ${lu} (${(lenIn/12).toFixed(2)} linear ft)\nSpeed: ${n2(num('sSpd'))} ${su}\nCut time: ${fmtT(min)}\nRate: ${money.format(mach)}/hr\nCost per cut: ${money.format(cost)}`;
     cSave();return}
 
-  const ov=1+num('cOver')/100,opR=num('cOp'),y=Math.max(1,Math.floor(num('cYield'))),q=Math.floor(num('cQty'));
+  const single=radio('cScope')==='single';$('tabCut').classList.toggle('single',single);
+  const ov=1+num('cOver')/100,opR=num('cOp'),y=Math.max(1,Math.floor(num('cYield'))),q=single?y:Math.floor(num('cQty'));
   let pathFt=0,profFt=0,cutPer=0,changes=0;const opT=[];
   ops.forEach((o,i)=>{const len=(+o.len||0)*lf,pas=Math.max(1,Math.floor(+o.passes||1));
     const feed=o.mode==='chip'?(+o.rpm||0)*(+o.fl||0)*(+o.cl||0)*lf:(+o.feed||0)*sf;
@@ -471,7 +483,7 @@ function calcCut(){
   const cycle=load+y*cutPer+tcMin+y*pull;
   const machMin=q*cutPer+n*tcMin,opMin=n?setup+n*load+q*pull:0,jobMin=machMin+opMin;
   const machC=machMin/60*mach,opC=opMin/60*opR,tot=machC+opC;
-  $('cK1').textContent='Job total';$('cV1').textContent=money.format(tot);
+  $('cK1').textContent=single?'Sheet total':'Job total';$('cV1').textContent=money.format(tot);
   $('cK2').textContent='Per piece';$('cV2').textContent=m4(q?tot/q:0);
 
   // timeline
@@ -487,28 +499,28 @@ function calcCut(){
   else if(n){jobSeg.push({n:`Sheets 1 to ${n-1}`,lab:`${n-1} full sheets`,t:(n-1)*cycle,c:'var(--blue)'},{n:'Sheet '+n,lab:'Last',t:load+lastN*cutPer+tcMin+lastN*pull,c:'#2a47b8'})}
   $('tl').innerHTML=`<div class="tlh"><span>One sheet cycle, ${y} pieces</span><span>${fmtT(cycle)}</span></div>${bar(seg,cycle)}
     <ul class="leg">${seg.filter(s=>s.t>0).map(s=>`<li><b style="background:${s.c}"></b>${esc(s.n)}<span>${esc(fmtT(s.t))}</span></li>`).join('')}</ul>
-    ${n?`<div class="tlh"><span>Whole job, ${n} sheet${n>1?'s':''}</span><span>${fmtT(jobMin)}</span></div>${bar(jobSeg,jobMin)}
+    ${single?'':n?`<div class="tlh"><span>Whole job, ${n} sheet${n>1?'s':''}</span><span>${fmtT(jobMin)}</span></div>${bar(jobSeg,jobMin)}
     <p class="note">${n>1&&lastN<y?`Last sheet holds ${lastN} of ${y} pieces.`:''}</p>`:'<p class="note">Enter pieces needed to see the whole job.</p>'}`;
 
   const rows=[['Per piece','','hd'],
     ['Tool path',`${profFt.toFixed(2)} ft, ${pathFt.toFixed(2)} ft with passes`],
     ['Cutting time',fmtT(cutPer)+(num('cOver')?` (incl. ${n2(num('cOver'))}% rapids)`:'')],
     ['Pull time',fmtT(pull)],
-    ['Job','','hd']];
-  if(n)rows.push(['Pieces and sheets',`${q.toLocaleString('en-US')} pcs on ${n.toLocaleString('en-US')} sheet${n>1?'s':''}`],
+    [single?'One sheet':'Job','','hd']];
+  if(n)rows.push([single?'Pieces':'Pieces and sheets',single?`${y} pcs on 1 sheet`:`${q.toLocaleString('en-US')} pcs on ${n.toLocaleString('en-US')} sheet${n>1?'s':''}`],
     ['Linear feet cut',`${(pathFt*q).toFixed(1)} ft`],
-    ['Tool changes',`${changes} per sheet, ${fmtT(n*tcMin)} total`],
+    ['Tool changes',single?`${changes}, ${fmtT(tcMin)}`:`${changes} per sheet, ${fmtT(n*tcMin)} total`],
     ['Machine time',`${fmtT(machMin)} × ${money.format(mach)}/hr = ${money.format(machC)}`],
     ['Operator time',`${fmtT(opMin)} × ${money.format(opR)}/hr = ${money.format(opC)}`],
     ['Total run time',fmtT(jobMin)],
-    ['Job total',money.format(tot),'tot'],['Cost per piece',m4(q?tot/q:0)]);
+    [single?'Sheet total':'Job total',money.format(tot),'tot'],['Cost per piece',m4(q?tot/q:0)]);
   else rows.push(['Enter pieces needed for job totals','']);
   $('ctb').innerHTML=rows.map(([k,v,c])=>`<tr${c?` class="${c}"`:''}><td${c==='hd'?' colspan="2"':''}>${esc(k)}</td>${c==='hd'?'':`<td>${esc(v)}</td>`}</tr>`).join('');
   CL.summary=[`Tool passes: ${ops.map(o=>o.tool).join(', ')}`,`Per piece: ${pathFt.toFixed(2)} ft of tool path, ${fmtT(cutPer)} cutting`,
-    n?`Job: ${q} pcs on ${n} sheets (${y} per sheet), run time ${fmtT(jobMin)}`:'',
+    n?(single?`One sheet: ${y} pcs, run time ${fmtT(jobMin)}`:`Job: ${q} pcs on ${n} sheets (${y} per sheet), run time ${fmtT(jobMin)}`):'',
     n?`Machine ${fmtT(machMin)} at ${money.format(mach)}/hr = ${money.format(machC)}`:'',
     n?`Operator ${fmtT(opMin)} at ${money.format(opR)}/hr = ${money.format(opC)}`:'',
-    n?`Job total ${money.format(tot)}, ${m4(tot/q)} per piece`:''].filter(Boolean).join('\n');
+    n?`${single?'Sheet':'Job'} total ${money.format(tot)}, ${m4(tot/q)} per piece`:''].filter(Boolean).join('\n');
   cSave();
 }
 $('fc').addEventListener('input',e=>{const t=e.target;
@@ -527,7 +539,7 @@ $('cReset').addEventListener('click',()=>{try{localStorage.removeItem(CKEY)}catc
 function setHeader(){const cut=radio('tab')==='cut',simple=radio('view')==='simple';
   $('tabPrint').hidden=cut;$('tabCut').hidden=!cut;
   $('h1').textContent=cut?'Cutting cost calculator':'Print cost calculator';
-  $('subTxt').textContent=cut?(simple?'Enter a cut length, cut speed and hourly rate. Switch to Detailed for tool passes, speeds and feeds, load and pull times, and a job timeline.':'Build the run from tool passes, then add setup, loading and part pulls. The timeline shows one sheet cycle and the whole job.')
+  $('subTxt').textContent=cut?(simple?'Enter a cut length, cut speed and hourly rate. Switch to Detailed for tool passes, speeds and feeds, load and pull times, and a job timeline.':'Set up one sheet first: tool passes, loading and part pulls, with a timeline of the sheet cycle. Switch to Full run to add quantities across many sheets.')
     :(simple?'Enter the piece size and pick a rate. Switch to Detailed for sheet layout, yield, job totals and material.':'Set the piece, the material sheet and a complexity rate per square foot. The sheet layout, yield and costs update as you type.')}
 function refresh(){setHeader();calc();calcCut()}
 document.querySelectorAll('input[name=tab]').forEach(el=>el.addEventListener('change',refresh));
